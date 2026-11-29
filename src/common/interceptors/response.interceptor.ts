@@ -8,10 +8,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<T> {
   constructor(private readonly reflector: Reflector) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const skip = this.reflector.get<boolean>(
-      'skipInterceptor',
-      context.getHandler(),
-    );
+    const skip = this.reflector.get<boolean>('skipInterceptor', context.getHandler());
     if (skip) return next.handle(); // ข้าม Interceptor
     return next.handle().pipe(
       map((data) => ({

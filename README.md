@@ -1,99 +1,119 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# smtrack-device-legacy (v2)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Service ฝั่ง legacy ของ SMtrack — รับ temperature log จากอุปกรณ์รุ่นเก่า, จัดการ device,
+ทำกราฟ/รายงาน และ archive ข้อมูลเก่าขึ้น object storage
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**NestJS 11 · Prisma 7 · TimescaleDB · Redis · MinIO/S3**
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## เปลี่ยนอะไรไปจากของเดิมบ้าง
 
-## Project setup
+| เดิม | ตอนนี้ |
+|---|---|
+| Postgres + **InfluxDB** (เขียนซ้ำสองที่) | **TimescaleDB** ที่เดียว — กราฟ/ประวัติเป็น `time_bucket` SQL |
+| `POST /templog` แค่ `emit` เข้า `templog_queue` ให้ consumer ภายนอกเขียน DB | เขียนลง TimescaleDB **ตรง ๆ** response คือแถวที่ commit แล้วจริง |
+| backup = `deleteMany` ลบ log เก่ากว่าเที่ยงคืนทิ้ง (ข้อมูลหายถาวร) | **archive จริง** — gzip CSV + sha256 ขึ้น S3/MinIO, restore กลับได้ |
+| Prisma 6 (Rust engine) | Prisma 7 + `@prisma/adapter-pg` |
+| `process.env` กระจายทั่วโค้ด, RabbitMQ URL production hardcode ไว้ | typed `AppConfig` + `ConfigService` ที่เดียว |
+| `JsonLogger` ที่ปิด log level `log` ไว้ | `nestjs-pino` (JSON บน prod, pretty บน dev) |
+| `/health` ตอบ ok เสมอ (ไม่มี indicator) | เช็ค Prisma + Redis จริง |
+| ไม่มี API docs | Swagger ที่ `/docs` (เฉพาะ non-production) |
+
+RabbitMQ ยังใช้อยู่ทางเดียว: consumer รับ event `onlinestatus` จาก `tms_queue`
+
+---
+
+## เริ่มใช้งาน
 
 ```bash
-$ npm install
+cp .env.example .env
+docker compose up -d --build
+
+# API      → http://localhost:8080/legacy
+# Swagger  → http://localhost:8080/docs
+# MinIO UI → http://localhost:9101   (minioadmin / minioadmin)
 ```
 
-## Compile and run the project
+รันแบบ local (ต้องมี TimescaleDB + Redis อยู่แล้ว):
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm ci
+npx prisma generate      # ต้องรันก่อน build เสมอ — client ออกไปที่ src/generated/prisma
+npx prisma migrate deploy
+npm run start:dev
 ```
 
-## Run tests
+---
+
+## เรื่องที่ต้องรู้ก่อนแก้โค้ด
+
+### 1. `createdAt` เก็บเวลาไทย ไม่ใช่ UTC
+
+`dateFormat()` (`src/common/utils/date.util.ts`) เอา **local wall-clock** มาแปะ `Z` แล้ว parse
+เมื่อ container ตั้ง `TZ=Asia/Bangkok` คอลัมน์ `"createdAt"` จึงเก็บเวลาไทยที่ถูก label ว่าเป็น UTC
+
+ผลที่ตามมา:
+
+- **ห้าม** shift `+7 hours` ใน SQL (Flux เดิมมี `timeShift(7h)` เพราะ Influx เก็บ UTC จริง — คนละกรณีกัน)
+- เทียบกับ "ตอนนี้" ต้องใช้ `NOW() AT TIME ZONE 'UTC'` ไม่ใช่ `NOW()` เฉย ๆ
+- `ENV TZ` ใน Dockerfile เป็นส่วนหนึ่งของ data contract เปลี่ยนแล้วแถวใหม่จะเลื่อนจากแถวเก่าทันที
+
+### 2. composite PK กับ `prisma migrate`
+
+`TempLogs` / `TempLogArchive` เป็น hypertable ซึ่งบังคับให้ partitioning column อยู่ใน PK
+DB จริงจึงเป็น `PRIMARY KEY ("id", "createdAt")` แต่ `schema.prisma` ประกาศ `@id` เดี่ยว
+(Prisma ประกาศ composite คู่กับ `@default(uuid())` ไม่ได้)
+
+**ทุกครั้งที่รัน `prisma migrate dev`** ไฟล์ที่ generate ออกมาจะมี DDL พยายาม drop composite PK
+กลับเป็น single — ต้องเปิดไฟล์ลบบรรทัดพวกนั้นทิ้งก่อน apply ไม่งั้น hypertable พังทั้งสองตัว
+
+### 3. retention policy ลบข้อมูลจริง
+
+`prisma/migrations/*_templogs_retention_policy/` แยกออกมาเป็น migration ต่างหากโดยตั้งใจ —
+apply แล้ว TimescaleDB จะเริ่ม drop chunk ที่เก่ากว่า 6 เดือนภายในไม่กี่นาที
+**ต้อง export เดือนเก่าให้ครบก่อน** อ่านหัวไฟล์ migration ก่อนรันบน production
+
+---
+
+## Archive
+
+- **cron** ตี 3 ของวันที่ 1 ทุกเดือน export เดือนที่อายุครบ `ARCHIVE_RETENTION_MONTHS - 1`
+  (เหลือ buffer 1 เดือนก่อน retention policy จะ drop chunk)
+- ไฟล์: `temp-logs/{YYYY}/{MM}/temp-logs-{YYYY-MM}.csv.gz` + `.meta.json` (rowCount, sha256, ลำดับคอลัมน์)
+- export แล้วนับแถวเทียบกับ DB ถ้าไม่ตรง **ลบไฟล์ทิ้งแล้ว throw** ไม่ปล่อยไฟล์ครึ่ง ๆ กลาง ๆ ไว้
+- restore ทั้งเดือนเป็น transaction เดียว เข้าครบหรือไม่เข้าเลย
+
+| endpoint | ทำอะไร |
+|---|---|
+| `GET /legacy/backup/months` | เดือนที่มีไฟล์อยู่บน storage + สถานะ restored |
+| `POST /legacy/backup/exports/:month` | export เดือนนั้นขึ้น storage (เรียกซ้ำได้) |
+| `POST /legacy/backup/restores/:month` | ดึงกลับเข้า `TempLogArchive` |
+| `DELETE /legacy/backup/restores/:month` | ลบเดือนที่ restore ไว้ออกจาก DB (ไฟล์ยังอยู่) |
+
+ทุก endpoint ต้องใช้ JWT ที่มี role `SUPER` หรือ `SERVICE`
+
+`meta.json` บันทึก **ลำดับคอลัมน์** ไว้เสมอ เพราะ `COPY ... FROM STDIN` อ่านไฟล์ตามลำดับที่ระบุใน
+statement ไม่ได้อ่านจาก header — ถ้าไม่เก็บไว้ วันที่ schema เพิ่มคอลัมน์ ไฟล์เก่าจะ restore ไม่ได้อีกเลย
+
+ทดสอบครบวงจร (ต้องรัน `docker compose up -d` ก่อน):
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+bash scripts/test-backup.sh
 ```
 
-## Deployment
+seed 5000 แถวในเดือน M-7 → export → ตรวจ sha256/gzip → ลบแถวจำลอง chunk drop → restore →
+เทียบ count/sum/min/max → ทดสอบ guard (409 restore ซ้ำ, 400 retention window, 401/403, rollback)
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+---
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## คำสั่งที่ใช้บ่อย
 
 ```bash
-$ npm install -g mau
-$ mau deploy
+npm run start:dev        # dev + watch
+npm run build            # ต้อง prisma generate ก่อน
+npm test                 # unit test
+npm run lint             # eslint (flat config)
+npm run prisma:migrate   # migrate dev — อ่านหัวข้อ "composite PK" ก่อน
+npm run docker:logs      # ดู log ของ app ใน compose
 ```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).

@@ -1,4 +1,12 @@
-import { IsString, MaxLength, IsOptional, IsDate, IsNumber, IsNotEmpty, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  MaxLength,
+  IsOptional,
+  IsDate,
+  IsNumber,
+  IsNotEmpty,
+  IsBoolean,
+} from 'class-validator';
 
 export class OnlineDto {
   @IsOptional()

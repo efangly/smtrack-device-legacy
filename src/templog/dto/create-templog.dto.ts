@@ -1,5 +1,13 @@
 import { Transform } from 'class-transformer';
-import { IsString, IsBoolean, MaxLength, IsOptional, IsDate, IsNumber, IsNotEmpty } from 'class-validator';
+import {
+  IsString,
+  IsBoolean,
+  MaxLength,
+  IsOptional,
+  IsDate,
+  IsNumber,
+  IsNotEmpty,
+} from 'class-validator';
 
 export class CreateTemplogDto {
   @IsOptional()
@@ -29,12 +37,12 @@ export class CreateTemplogDto {
   @IsOptional()
   @IsString()
   @MaxLength(10)
-  date: string
-  
+  date: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(20)
-  time: string
+  time: string;
 
   @IsOptional()
   @IsBoolean()

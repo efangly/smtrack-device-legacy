@@ -1,79 +1,110 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { createClient } from 'redis';
-import type { RedisClientType } from 'redis';
-import { JsonLogger } from '../common/logger';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import Redis from 'ioredis';
+import { AppConfig } from '../config/configuration';
 
+/** Cache layer — ห่อ ioredis พร้อม get/set/del และ cache-aside helper (getOrSet) */
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
-  private client: RedisClientType;
-  private readonly logger = new JsonLogger();
-  async set(key: string, value: string, expire: number): Promise<void> {
-    try {
-      await this.client.setEx(key, expire, value);
-    } catch (error) {
-      this.logger.error('Redis set error', error);
-      return;
-    }
+  private readonly logger = new Logger(RedisService.name);
+  private client?: Redis;
+
+  constructor(private readonly config: ConfigService<AppConfig>) {}
+
+  onModuleInit(): void {
+    const url = this.config.get('redisUrl', { infer: true })!;
+    this.client = new Redis(url, { lazyConnect: true, maxRetriesPerRequest: 2 });
+    this.client.on('error', (err) => this.logger.error(`Redis error: ${err.message}`));
+    void this.client
+      .connect()
+      .catch((err) => this.logger.warn(`Redis connect failed: ${err.message}`));
+    // ⚠️ ของเดิมเรียก flushAll() ตรงนี้ — ล้าง Redis ทั้ง instance ที่ service อื่นใช้ร่วมกันอยู่
+    // ทุกครั้งที่ pod restart ห้ามเอากลับมา ถ้าต้องล้างจริงให้ลบเฉพาะ prefix ของตัวเอง
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.client?.quit();
   }
 
   async get(key: string): Promise<string | null> {
-    try {
-      const dataSet = await this.client.get(key);
-      if (typeof dataSet === 'string') {
-        return dataSet;
-      } else {
-        return null;
-      }
-    } catch (error) {
-      this.logger.error('Redis get error', error);
-      return null;
+    return (await this.client?.get(key)) ?? null;
+  }
+
+  async set(key: string, value: string, ttlSeconds?: number): Promise<void> {
+    if (!this.client) return;
+    if (ttlSeconds) {
+      await this.client.set(key, value, 'EX', ttlSeconds);
+    } else {
+      await this.client.set(key, value);
     }
   }
 
   async del(key: string): Promise<void> {
     try {
-      const dataSet = await this.client.keys(`${key}*`);
-      if (dataSet.length > 0) await this.client.del(dataSet);
-    } catch (error) {
-      this.logger.error('Redis del error', error);
-      return;
+      await this.client?.del(key);
+    } catch (err) {
+      this.logger.warn(`Redis del failed for ${key}: ${this.msg(err)}`);
     }
   }
 
+  /**
+   * ลบ key ทั้งหมดที่ match pattern ด้วย SCAN
+   * (ของเดิม del() ใช้ KEYS ซึ่ง block Redis ทั้ง instance ระหว่างสแกน — ห้ามใช้บน production)
+   */
+  async delByPattern(pattern: string): Promise<void> {
+    if (!this.client) return;
+    try {
+      const stream = this.client.scanStream({ match: pattern, count: 100 });
+      for await (const keys of stream as AsyncIterable<string[]>) {
+        if (keys.length) await this.client.del(...keys);
+      }
+    } catch (err) {
+      this.logger.warn(`Redis delByPattern failed for ${pattern}: ${this.msg(err)}`);
+    }
+  }
+
+  /** cache-aside: hit คืนจาก Redis, miss/error เรียก factory() แล้ว best-effort เขียนกลับ */
+  async getOrSet<T>(key: string, ttlSeconds: number, factory: () => Promise<T>): Promise<T> {
+    try {
+      const cached = await this.get(key);
+      if (cached !== null) return JSON.parse(cached) as T;
+    } catch (err) {
+      this.logger.warn(`Redis get failed for ${key}: ${this.msg(err)}`);
+    }
+
+    const value = await factory();
+
+    try {
+      await this.set(key, JSON.stringify(value), ttlSeconds);
+    } catch (err) {
+      this.logger.warn(`Redis set failed for ${key}: ${this.msg(err)}`);
+    }
+
+    return value;
+  }
+
+  /**
+   * นับ request ของ device ในหน้าต่าง 5 นาที (ปัดลงเป็นช่วง) — คืนค่านับหลัง +1
+   * ใช้เป็น rate limit กันอุปกรณ์ที่ firmware พังแล้วยิงรัวจนถล่ม DB
+   */
   async canRequest(deviceId: string): Promise<number> {
+    if (!this.client) return 0;
     const now = new Date();
-    const minutes = now.getUTCMinutes();
-    const roundedMinutes = Math.floor(minutes / 5) * 5;
+    const roundedMinutes = Math.floor(now.getUTCMinutes() / 5) * 5;
     const timeKey = `${now.getUTCFullYear()}${now.getUTCMonth() + 1}${now.getUTCDate()}${now.getUTCHours()}${roundedMinutes}`;
     const key = `ratelimit:${deviceId}:${timeKey}`;
-    const count = await this.client.incr(key);
-    if (count === 1) await this.client.expire(key, 300);
-    return count;
-  }
-
-  async onModuleInit() {
-    this.client = createClient({ 
-      url: process.env.RADIS_HOST, 
-      password: process.env.RADIS_PASSWORD,
-      socket: {
-        reconnectStrategy: 5000
-      }
-    });
     try {
-      await this.client.connect();
-      await this.client.flushAll();
-    } catch (error) {
-      this.logger.error(`Redis connection error: ${error}`);  
+      const count = await this.client.incr(key);
+      if (count === 1) await this.client.expire(key, 300);
+      return count;
+    } catch (err) {
+      // Redis ล่มไม่ควรทำให้ device ส่ง log ไม่ได้ — คืน 0 = ผ่านเสมอ
+      this.logger.warn(`Redis canRequest failed for ${deviceId}: ${this.msg(err)}`);
+      return 0;
     }
-    this.client.on('error', (error) => {
-      this.logger.error(`Redis error: ${error}`);
-    });
-    this.client.on('reconnecting', () => {
-      // Regular log removed - only warn/error logs are output
-    });
   }
 
-  async onModuleDestroy() {
-    await this.client.quit();
+  private msg(err: unknown): string {
+    return err instanceof Error ? err.message : String(err);
   }
 }

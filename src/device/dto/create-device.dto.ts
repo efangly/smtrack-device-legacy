@@ -1,4 +1,12 @@
-import { IsString, MaxLength, IsOptional, IsDate, IsNumber, IsNotEmpty, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  MaxLength,
+  IsOptional,
+  IsDate,
+  IsNumber,
+  IsNotEmpty,
+  IsBoolean,
+} from 'class-validator';
 
 export class CreateDeviceDto {
   @IsOptional()
@@ -34,11 +42,11 @@ export class CreateDeviceDto {
   @IsOptional()
   @IsNumber()
   seq: number;
-  
+
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  name: string
+  name: string;
 
   @IsOptional()
   @IsNumber()
@@ -69,7 +77,7 @@ export class CreateDeviceDto {
   @IsOptional()
   @IsBoolean()
   online?: boolean;
-  
+
   @IsDate()
   @IsOptional()
   createdAt: Date;

@@ -1,14 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { AppConfig } from '../../config/configuration';
 import { DevicePayloadDto } from '../dto';
 
 @Injectable()
 export class DeviceStrategy extends PassportStrategy(Strategy, 'device-jwt') {
-  constructor() {
+  constructor(config: ConfigService<AppConfig>) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      secretOrKey: process.env.DEVICE_SECRET, 
+      secretOrKey: config.get('deviceSecret', { infer: true })!,
       ignoreExpiration: false,
     });
   }

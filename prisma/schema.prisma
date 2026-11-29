@@ -1,17 +1,14 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
+// Prisma 7: generator ใหม่ ไม่ใช้ Rust engine — client ถูก generate เป็น TS ลง src/generated/prisma
+// และ url ย้ายออกจาก datasource block ไปอยู่ prisma.config.ts แล้ว
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  runtime      = "nodejs"
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model Devices {
@@ -35,6 +32,15 @@ model Devices {
   updatedAt    DateTime   @default(now()) @updatedAt
 }
 
+/// hypertable ของ TimescaleDB — partition ตาม `createdAt`, chunk ละ 1 เดือน, retention 6 เดือน
+///
+/// ⚠️ PK จริงใน DB เป็น composite ("id", "createdAt") เพราะ hypertable บังคับให้ partitioning column
+/// ต้องอยู่ใน PK ด้วย แต่ Prisma ประกาศ composite คู่กับ @default(uuid()) ไม่ได้ จึงคง @id เดี่ยวไว้
+/// ผลคือ `prisma migrate dev` จะ generate DDL ที่พยายาม drop composite PK กลับเป็น single ทุกครั้ง
+/// — ต้องเปิดไฟล์ migration แก้มือ ลบบรรทัดพวกนั้นทิ้งก่อน apply เสมอ
+///
+/// ⚠️ `createdAt` เก็บ "เวลาไทยที่ถูกแปะ Z" ไม่ใช่ UTC จริง (ดู src/common/utils/date.util.ts)
+/// เทียบเวลาใน raw SQL ต้องใช้ NOW() AT TIME ZONE 'UTC' ห้าม shift +7 ชั่วโมงซ้ำ
 model TempLogs {
   id        String   @id @default(uuid())
   mcuId     String
@@ -51,4 +57,52 @@ model TempLogs {
   device    Devices  @relation(fields: [mcuId], references: [sn])
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
+
+  // query หลักทุกอัน (กราฟ/history/findOne) คือ "mcuId + ช่วงเวลา" — index นี้ตรงกับ pattern นั้น
+  @@index([mcuId, createdAt(sort: Desc)])
+}
+
+/// ปลายทางของ restore — คอลัมน์ชุดเดียวกับ TempLogs เป๊ะ ๆ ตามลำดับเดียวกัน
+/// (ArchiveExportService ใช้ COPY ตามลำดับใน LOG_COLUMNS ทั้งขาออกและขาเข้า)
+///
+/// ตั้งใจ **ไม่** ผูก relation กลับไป Devices: ข้อมูล archive ต้องอยู่รอดแม้ device ถูกลบทิ้งไปแล้ว
+/// ถ้าใส่ FK ไว้ การลบ device เก่าจะทำให้ restore ทั้งเดือนล้ม
+model TempLogArchive {
+  id        String   @id
+  mcuId     String
+  internet  Boolean  @default(false)
+  door      Boolean  @default(false)
+  plugin    Boolean  @default(false)
+  tempValue Float    @default(0)
+  realValue Float    @default(0)
+  date      String?
+  time      String?
+  isAlert   Boolean  @default(false)
+  message   String?
+  probe     String?
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@index([mcuId, createdAt(sort: Desc)])
+}
+
+/// bookkeeping: เดือนไหน export ขึ้น object storage ไปแล้วบ้าง (month เป็น PK จึง export ซ้ำไม่ได้)
+model ArchiveExport {
+  month     DateTime @id @db.Date
+  rowCount  Int
+  objectKey String
+  sha256    String
+  createdAt DateTime @default(now())
+
+  @@map("archive_export")
+}
+
+/// bookkeeping: เดือนไหนถูกดึงกลับมาลง TempLogArchive แล้ว — ใช้กัน restore ซ้ำ (ตอบ 409)
+model ArchiveRestore {
+  month     DateTime @id @db.Date
+  rowCount  Int
+  objectKey String
+  createdAt DateTime @default(now())
+
+  @@map("archive_restore")
 }

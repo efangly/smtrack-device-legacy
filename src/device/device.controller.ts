@@ -1,4 +1,18 @@
-import { Controller, Query, Get, Post, Body, Put, Param, Delete, HttpStatus, HttpCode, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Query,
+  Get,
+  Post,
+  Body,
+  Put,
+  Param,
+  Delete,
+  HttpStatus,
+  HttpCode,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { DeviceService } from './device.service';
 import { CreateDeviceDto } from './dto/create-device.dto';
 import { UpdateDeviceDto } from './dto/update-device.dto';
@@ -6,23 +20,17 @@ import { JwtAuthGuard, RolesGuard } from '../common/guards';
 import { Roles } from '../common/decorators';
 import { Role } from '../common/enums/role.enum';
 import { JwtPayloadDto } from '../common/dto';
-import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
-import { OnlineDto } from './dto/online.dto';
 
+@ApiTags('device')
+@ApiBearerAuth('jwt')
 @Controller('device')
 export class DeviceController {
   constructor(private readonly deviceService: DeviceService) {}
 
-  @EventPattern('onlinestatus')
-  async onlineStatus(@Payload() data: OnlineDto, @Ctx() context: RmqContext) {
-    this.handleMessage(
-      async () => await this.deviceService.handleOnlineStatus(data),
-      context,
-      'onlinestatus',
-      data,
-    );
-  }
-
+  // ⚠️ ของเดิม route นี้มี @Roles อยู่แต่ **ไม่มี @UseGuards** — decorator @Roles เป็นแค่ metadata
+  // ถ้าไม่มี RolesGuard มาอ่านก็ไม่มีผลอะไรเลย ผลคือใครก็ได้ยิง POST /legacy/device สร้าง
+  // device ใหม่และได้ device token กลับไปโดยไม่ต้อง auth เพิ่ม guard ให้ตรงกับ route อื่น
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Post()
   @Roles(Role.SUPER, Role.SERVICE)
   @HttpCode(HttpStatus.CREATED)
@@ -33,15 +41,15 @@ export class DeviceController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Get()
   async findAll(
-    @Query('filter') filter: string, 
-    @Query('ward') ward: string, 
-    @Query('page') page: string, 
-    @Query('perpage') perpage: string, 
-    @Request() req: { user: JwtPayloadDto }
+    @Query('filter') filter: string,
+    @Query('ward') ward: string,
+    @Query('page') page: string,
+    @Query('perpage') perpage: string,
+    @Request() req: { user: JwtPayloadDto },
   ) {
     return this.deviceService.findAll(filter, ward, page, perpage, req.user);
   }
-  
+
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Get(':id')
   async findOne(@Param('id') id: string) {
@@ -66,36 +74,5 @@ export class DeviceController {
   @Roles(Role.SUPER, Role.SERVICE)
   async remove(@Param('id') id: string) {
     return this.deviceService.remove(id);
-  }
-
-  /**
-   * Generic message handler with proper error handling and logging
-   */
-  private async handleMessage<T>(
-    operation: () => Promise<any>,
-    context: RmqContext,
-    operationName: string,
-    payload: T,
-  ): Promise<void> {
-    const channel = context.getChannelRef();
-    const message = context.getMessage();
-    const startTime = Date.now();
-
-    try {
-      await operation();
-      channel.ack(message);
-    } catch (error) {
-      const duration = Date.now() - startTime;
-      console.error(`Error in operation ${operationName}:`, {
-        error: error.message,
-        stack: error.stack,
-        payload,
-        duration,
-      });
-      
-      // Reject message without requeue to prevent infinite loops
-      // Consider implementing a dead letter queue in production
-      channel.nack(message, false, false);
-    }
   }
 }

@@ -4,6 +4,6 @@ import { MobileService } from './mobile.service';
 
 @Module({
   controllers: [MobileController],
-  providers: [MobileService]
+  providers: [MobileService],
 })
 export class MobileModule {}

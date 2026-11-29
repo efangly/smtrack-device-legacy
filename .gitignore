@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+# Prisma 7 generated client (generator output ชี้มาที่นี่ — ต้อง prisma generate ก่อน build)
+/src/generated
+
 # Logs
 logs
 *.log
