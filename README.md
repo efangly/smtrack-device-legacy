@@ -107,6 +107,10 @@ seed 5000 แถวในเดือน M-7 → export → ตรวจ sha256/
 
 ---
 
+## Sync ข้อมูลจากระบบเก่า (ชั่วคราว)
+
+ระหว่างรอเปิดใช้งาน มี CLI sync ทางเดียวจาก DB ของระบบเก่า ดู [scripts/legacy-sync/README.md](scripts/legacy-sync/README.md)
+
 ## คำสั่งที่ใช้บ่อย
 
 ```bash
