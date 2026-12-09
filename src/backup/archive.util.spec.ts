@@ -5,6 +5,8 @@ import {
   metaObjectKey,
   monthRange,
   MonthString,
+  currentMonth,
+  previousMonth,
 } from './archive.util';
 
 describe('archive.util', () => {
@@ -45,5 +47,21 @@ describe('archive.util', () => {
     const { from, to } = monthRange('2026-12' as MonthString);
     expect(from.toISOString()).toBe('2026-12-01T00:00:00.000Z');
     expect(to.toISOString()).toBe('2027-01-01T00:00:00.000Z');
+  });
+});
+
+describe('previousMonth / currentMonth (เวลาไทย)', () => {
+  it('ต้นเดือนเวลาไทยที่ยังเป็นสิ้นเดือนใน UTC นับเป็นเดือนใหม่', () => {
+    const now = new Date('2026-12-31T18:00:00Z'); // 2027-01-01 01:00 ไทย
+    expect(currentMonth(now)).toBe('2027-01');
+    expect(previousMonth(now)).toBe('2026-12');
+  });
+
+  it('ข้ามปี', () => {
+    expect(previousMonth(new Date('2027-01-10T00:00:00Z'))).toBe('2026-12');
+  });
+
+  it('กลางเดือน', () => {
+    expect(previousMonth(new Date('2026-12-09T12:00:00Z'))).toBe('2026-11');
   });
 });

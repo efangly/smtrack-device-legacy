@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 import { Pool } from 'pg';
@@ -7,6 +7,7 @@ import { createGzip } from 'node:zlib';
 import { createHash, Hash } from 'node:crypto';
 import { PassThrough, Transform, TransformCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { CsvRowCounter } from './csv-rows';
 import { ObjectStorageService } from './object-storage.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PG_POOL } from './backup.tokens';
@@ -17,6 +18,7 @@ import {
   metaObjectKey,
   monthRange,
   MonthString,
+  previousMonth,
 } from './archive.util';
 
 export interface ArchiveMeta {
@@ -60,11 +62,16 @@ export const LOG_COLUMNS = [
 
 /** Transform ที่นับจำนวนบรรทัดและคำนวณ sha256 ระหว่างที่ข้อมูลไหลผ่าน (ไม่ buffer ทั้งไฟล์) */
 class CsvStats extends Transform {
-  lines = 0;
+  private readonly counter = new CsvRowCounter();
   readonly hash: Hash = createHash('sha256');
 
+  /** จำนวนบรรทัดรวม header — ไม่นับขึ้นบรรทัดใหม่ที่อยู่ในช่องข้อความ */
+  get lines(): number {
+    return this.counter.lines;
+  }
+
   override _transform(chunk: Buffer, _enc: BufferEncoding, cb: TransformCallback): void {
-    for (const byte of chunk) if (byte === 0x0a) this.lines++;
+    this.counter.write(chunk);
     this.hash.update(chunk);
     cb(null, chunk);
   }
@@ -82,17 +89,15 @@ export class ArchiveExportService {
   ) {}
 
   /**
-   * ตี 3 ของวันที่ 1 ทุกเดือน — export เดือนที่อายุครบ (ARCHIVE_RETENTION_MONTHS - 1)
-   * เหลือ buffer อีก 1 เดือนก่อน TimescaleDB retention policy จะ drop chunk จริง
+   * ตี 3 ของวันที่ 1 ทุกเดือน — export "เดือนที่แล้ว"
+   *
+   * ปลอดภัยเมื่อ retention (`ARCHIVE_RETENTION_DAYS` และ policy ใน DB) ยาวกว่าเดือนหนึ่งพอ:
+   * chunk กว้าง 30 วันไม่ตรงเดือน วันแรกของเดือนถูกลบเร็วสุดราว "วันที่ 1 + retention"
+   * ที่ 60 วันเหลือเวลาแก้ถ้า export พลาดประมาณ 29 วัน (ที่ 30 วันจะไม่ทัน)
    */
   @Cron('0 3 1 * *')
   async exportDueMonth(): Promise<void> {
-    const retentionMonths = this.config.get('archive.retentionMonths', { infer: true })!;
-    const now = new Date();
-    const target = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (retentionMonths - 1), 1),
-    );
-    const month = target.toISOString().slice(0, 7) as MonthString;
+    const month = previousMonth();
     try {
       await this.exportMonth(month);
     } catch (err) {
@@ -108,6 +113,18 @@ export class ArchiveExportService {
     }
     const { from, to } = monthRange(month);
     const key = archiveObjectKey(month);
+
+    // เดือนที่ chunk ถูกลบจากตารางไปแล้ว: export ตอนนี้จะได้ไฟล์ว่างแล้วเขียนทับไฟล์จริงที่เคยเก็บไว้
+    // (จำนวนแถวไฟล์ 0 = ตาราง 0 ผ่านการตรวจ) จึงต้องกันตั้งแต่ก่อนเริ่ม
+    const existing = await this.prisma.archiveExport.findUnique({ where: { month: from } });
+    if (
+      existing &&
+      (await this.prisma.tempLogs.count({ where: { createdAt: { gte: from, lt: to } } })) === 0
+    ) {
+      throw new ConflictException(
+        `เดือน ${month} ไม่มีแถวในตารางแล้วแต่เคย export ไว้ (${existing.rowCount} rows) — ไม่เขียนทับ`,
+      );
+    }
     this.logger.log(`exporting ${month} -> s3://${this.storage.bucket}/${key}`);
 
     const client = await this.pool.connect();

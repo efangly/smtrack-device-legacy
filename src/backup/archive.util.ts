@@ -36,3 +36,20 @@ export function monthRange(month: MonthString): { from: Date; to: Date } {
     to: new Date(Date.UTC(y, m, 1)),
   };
 }
+
+/**
+ * เดือนก่อนหน้าของ `now` ตามเวลาไทย
+ *
+ * `createdAt` เก็บเวลาไทยที่ติดป้าย UTC (+7 ชม.จาก UTC จริง) เดือนจึงต้องนับตามเวลาไทย
+ * ไม่งั้นช่วง 00:00–07:00 ของวันที่ 1 จะได้เดือนผิด
+ */
+export function previousMonth(now: Date = new Date()): MonthString {
+  const bangkok = new Date(now.getTime() + 7 * 3600_000);
+  const d = new Date(Date.UTC(bangkok.getUTCFullYear(), bangkok.getUTCMonth() - 1, 1));
+  return d.toISOString().slice(0, 7) as MonthString;
+}
+
+/** เดือนปัจจุบันตามเวลาไทย (YYYY-MM) */
+export function currentMonth(now: Date = new Date()): MonthString {
+  return new Date(now.getTime() + 7 * 3600_000).toISOString().slice(0, 7) as MonthString;
+}

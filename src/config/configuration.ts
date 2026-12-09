@@ -12,7 +12,8 @@ export interface AppConfig {
   /** ปล่อยว่าง = ไม่แจ้ง Slack ตอน device ยิงเกิน rate limit */
   slackWebhook?: string;
   archive: {
-    retentionMonths: number;
+    /** ต้องตรงกับ add_retention_policy ใน DB (ฐาน legacy ตั้งไว้ 60 วัน) */
+    retentionDays: number;
     s3: {
       /** ไม่ตั้ง = คุยกับ AWS S3 จริง; ตั้ง = MinIO/S3-compatible */
       endpoint?: string;
@@ -45,7 +46,7 @@ export default (): AppConfig => ({
   deviceSecret: process.env.DEVICE_SECRET ?? '',
   slackWebhook: process.env.SLACK_WEBHOOK || undefined,
   archive: {
-    retentionMonths: parseInt(process.env.ARCHIVE_RETENTION_MONTHS ?? '6', 10),
+    retentionDays: parseInt(process.env.ARCHIVE_RETENTION_DAYS ?? '60', 10),
     s3: {
       endpoint: process.env.ARCHIVE_S3_ENDPOINT || undefined,
       accessKey: process.env.ARCHIVE_S3_ACCESS_KEY ?? '',

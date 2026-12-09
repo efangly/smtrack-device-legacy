@@ -21,21 +21,6 @@ function log(level: 'info' | 'error', msg: string, data: object = {}) {
   process.stdout.write(`${JSON.stringify({ time: new Date(), level, msg, ...data })}\n`);
 }
 
-async function notify(text: string): Promise<void> {
-  const url = process.env.SLACK_WEBHOOK;
-  if (!url) return;
-  try {
-    await fetch(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: `[legacy-sync] ${text}` }),
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch (err) {
-    log('error', 'slack notification failed', { error: String(err) });
-  }
-}
-
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is required`);
@@ -54,7 +39,6 @@ async function health(target: Client): Promise<number> {
   if (age !== null && age <= limit) return 0;
   const text = age === null ? 'no heartbeat yet' : `heartbeat is ${Math.round(age)}s old`;
   log('error', text);
-  await notify(text);
   return 1;
 }
 
@@ -93,7 +77,6 @@ async function main(): Promise<number> {
     if (mode === '--verify') {
       const report = await verify(source, target);
       log(report.ok ? 'info' : 'error', 'verify', report);
-      if (!report.ok) await notify(`verify failed: ${report.errors.length} errors`);
       return report.ok ? 0 : 1;
     }
 
@@ -135,9 +118,8 @@ async function main(): Promise<number> {
 
 main()
   .then((code) => process.exit(code))
-  .catch(async (err) => {
+  .catch((err) => {
     // จบด้วย exit 1 ให้ orchestrator restart — ทุกขั้นเขียนซ้ำได้
     log('error', 'legacy-sync failed', { error: err instanceof Error ? err.message : String(err) });
-    await notify('stopped with an error, see logs');
     process.exit(1);
   });

@@ -5,7 +5,7 @@
 ## สถานะ
 | ส่วน | สถานะ |
 |---|---|
-| ตัว sync ต่อเนื่อง + verify + health | รันกับข้อมูลจริงตั้งแต่ 2026-12-08 (จากเครื่อง dev ยังไม่ได้ขึ้น k8s) |
+| ตัว sync ต่อเนื่อง + verify + health | รันกับข้อมูลจริงตั้งแต่ 2026-12-08, ขึ้น k8s (`thanes-cluster`) 2026-12-09 |
 | ตรวจข้อมูลจริง ([inspect.md](inspect.md)) | Postgres แล้ว, Mongo / InfluxDB ยังไม่ได้ตรวจ |
 | backfill ประวัติจาก Mongo / InfluxDB | ยังไม่เขียน รอผล inspect |
 | archive เดือนเก่า + เปิด retention | ยังไม่ได้ทำ ต้องหลัง backfill |
@@ -30,7 +30,9 @@ node --env-file=<file> dist/cli/legacy-sync.js --once     # หนึ่งร�
 node --env-file=<file> dist/cli/legacy-sync.js --verify   # เทียบสองฝั่ง, exit 1 ถ้าไม่ตรง
 node --env-file=<file> dist/cli/legacy-sync.js --health   # exit 1 ถ้า heartbeat เก่า
 ```
-บน k8s: `infrastructure/gitops/smtrack-legacy-v2/sync.yaml`
+บน k8s: `infrastructure/gitops/smtrack-legacy-v2/sync.yaml` (apply เอง)
+- secret `smtrack-legacy-v2-sync-secrets`: `DATABASE_URL`, `SOURCE_DATABASE_URL`
+- image build เอง: `siamatic/tms-backend:sync-<commit>` แก้โค้ด sync แล้วต้อง build, push และแก้ tag ใน `sync.yaml`
 
 ## พฤติกรรม
 - `Devices` ตามต้นทางทั้งเพิ่ม/แก้/ลบ ยกเว้นตัวที่ยังมี log ในปลายทาง (เก็บไว้)

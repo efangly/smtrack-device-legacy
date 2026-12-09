@@ -78,8 +78,10 @@ apply แล้ว TimescaleDB จะเริ่ม drop chunk ที่เก�
 
 ## Archive
 
-- **cron** ตี 3 ของวันที่ 1 ทุกเดือน export เดือนที่อายุครบ `ARCHIVE_RETENTION_MONTHS - 1`
-  (เหลือ buffer 1 เดือนก่อน retention policy จะ drop chunk)
+- **cron** ตี 3 ของวันที่ 1 ทุกเดือน export **เดือนที่แล้ว** (retention 60 วัน = `ARCHIVE_RETENTION_DAYS`
+  เหลือเวลาแก้ถ้าพลาดประมาณ 29 วัน; ที่ 30 วันจะไม่ทัน เพราะ chunk กว้าง 30 วันไม่ตรงเดือน)
+- CLI สำหรับ CronJob: `legacy-archive-monthly.js --previous-month` และ `--check`
+  (เดือนที่จบแล้วและยังมีแถวในตารางต้องมี archive ไม่งั้น exit 1)
 - ไฟล์: `temp-logs/{YYYY}/{MM}/temp-logs-{YYYY-MM}.csv.gz` + `.meta.json` (rowCount, sha256, ลำดับคอลัมน์)
 - export แล้วนับแถวเทียบกับ DB ถ้าไม่ตรง **ลบไฟล์ทิ้งแล้ว throw** ไม่ปล่อยไฟล์ครึ่ง ๆ กลาง ๆ ไว้
 - restore ทั้งเดือนเป็น transaction เดียว เข้าครบหรือไม่เข้าเลย
@@ -121,3 +123,14 @@ npm run lint             # eslint (flat config)
 npm run prisma:migrate   # migrate dev — อ่านหัวข้อ "composite PK" ก่อน
 npm run docker:logs      # ดู log ของ app ใน compose
 ```
+
+---
+
+## Deploy
+
+Kubernetes manifest ไม่ได้อยู่ใน repo นี้ — อยู่ที่ repo gitops `efangly/thanes-configs`
+โฟลเดอร์ `smtrack-legacy-v2` (kustomize + Argo CD) อ่าน README ในนั้นก่อนติดตั้งครั้งแรก
+โดยเฉพาะเรื่อง migration ที่ลบข้อมูล
+
+push เข้า `main` → CI ทดสอบ → build image `siamatic/tms-backend:sha-xxxxxxx` (และ `-migrate`)
+→ อัปเดต tag ใน repo gitops → Argo CD sync ให้เอง

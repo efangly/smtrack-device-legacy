@@ -71,12 +71,13 @@ export class ArchiveRestoreService {
 
     // กัน restore เดือนที่ข้อมูลดิบยังอยู่ใน TempLogs — view "TempLogsAll" เป็น UNION ALL
     // ถ้าเดือนเดียวกันมีทั้งสองตาราง รายงานทุกตัวที่อ่านผ่าน view จะนับซ้ำเงียบ ๆ
-    const retentionMonths = this.config.get('archive.retentionMonths', { infer: true })!;
-    const retentionEdge = new Date();
-    retentionEdge.setUTCMonth(retentionEdge.getUTCMonth() - retentionMonths);
-    if (to > retentionEdge) {
+    // ตัดสินจากแถวที่มีอยู่จริง ไม่ใช่จากอายุ: chunk กว้าง 30 วันจึงยังมีแถวค้างได้หลังพ้น retention
+    const stillInTable = await this.prisma.tempLogs.count({
+      where: { createdAt: { gte: from, lt: to } },
+    });
+    if (stillInTable > 0) {
       throw new BadRequestException(
-        `เดือน ${month} ยังอยู่ใน retention window — query จากตาราง TempLogs ได้โดยตรง`,
+        `เดือน ${month} ยังมีข้อมูล ${stillInTable} แถวในตาราง TempLogs — query จากตารางได้โดยตรง`,
       );
     }
 
