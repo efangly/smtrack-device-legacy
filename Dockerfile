@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 node:22-alpine AS base
+FROM --platform=linux/amd64 node:24-alpine AS base
 
 # ── build ───────────────────────────────────────────────────────────────────
 # stage นี้ถูกใช้เป็น target ของ job `migrate` ใน docker-compose ด้วย
