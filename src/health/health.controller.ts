@@ -26,10 +26,23 @@ export class HealthController {
   check() {
     return this.health.check([
       () => this.ping('database', () => this.prisma.$queryRaw`SELECT 1`),
-      // Redis เป็นแค่ cache — ล่มแล้วระบบยังทำงานต่อได้ (getOrSet จะตกไปเรียก DB เอง)
-      // แต่ยังอยากเห็นสถานะใน payload จึงแยกเป็น indicator ของตัวเอง
-      () => this.ping('redis', () => this.redis.get('health:ping')),
+      // Redis เป็นแค่ cache — ล่มแล้วระบบยังทำงานต่อได้ จึงรายงานใน payload อย่างเดียว
+      // ห้ามทำให้ health ตก ไม่งั้น k8s จะถอด pod ออกและ restart ทั้งที่ยังให้บริการได้
+      () => this.optional('redis', () => this.redis.ping()),
     ]);
+  }
+
+  private async optional(key: string, probe: () => Promise<unknown>) {
+    const check = this.indicator.check(key);
+    try {
+      await probe();
+      return check.up({ available: true });
+    } catch (err) {
+      return check.up({
+        available: false,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
   private async ping(key: string, probe: () => Promise<unknown>) {

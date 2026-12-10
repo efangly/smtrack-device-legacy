@@ -13,7 +13,13 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     const url = this.config.get('redisUrl', { infer: true })!;
-    this.client = new Redis(url, { lazyConnect: true, maxRetriesPerRequest: 2 });
+    // Redis เป็นแค่ cache: คำสั่งต้องล้มเร็ว ไม่ค้างรอคิวระหว่างต่อไม่ติด และไม่ให้ request ช้าตาม
+    this.client = new Redis(url, {
+      lazyConnect: true,
+      maxRetriesPerRequest: 1,
+      enableOfflineQueue: false,
+      commandTimeout: 1000,
+    });
     this.client.on('error', (err) => this.logger.error(`Redis error: ${err.message}`));
     void this.client
       .connect()
@@ -23,19 +29,35 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
-    await this.client?.quit();
+    // quit() โยน error ถ้ายังต่อไม่ติด
+    await this.client?.quit().catch(() => this.client?.disconnect());
   }
 
+  /** ใช้โดย health check เท่านั้น — โยน error เมื่อ Redis ใช้ไม่ได้ */
+  async ping(): Promise<void> {
+    await this.client?.ping();
+  }
+
+  /** Redis ล่ม = cache miss ไม่ใช่ error */
   async get(key: string): Promise<string | null> {
-    return (await this.client?.get(key)) ?? null;
+    try {
+      return (await this.client?.get(key)) ?? null;
+    } catch (err) {
+      this.logger.warn(`Redis get failed for ${key}: ${this.msg(err)}`);
+      return null;
+    }
   }
 
   async set(key: string, value: string, ttlSeconds?: number): Promise<void> {
     if (!this.client) return;
-    if (ttlSeconds) {
-      await this.client.set(key, value, 'EX', ttlSeconds);
-    } else {
-      await this.client.set(key, value);
+    try {
+      if (ttlSeconds) {
+        await this.client.set(key, value, 'EX', ttlSeconds);
+      } else {
+        await this.client.set(key, value);
+      }
+    } catch (err) {
+      this.logger.warn(`Redis set failed for ${key}: ${this.msg(err)}`);
     }
   }
 
@@ -65,21 +87,17 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   /** cache-aside: hit คืนจาก Redis, miss/error เรียก factory() แล้ว best-effort เขียนกลับ */
   async getOrSet<T>(key: string, ttlSeconds: number, factory: () => Promise<T>): Promise<T> {
-    try {
-      const cached = await this.get(key);
-      if (cached !== null) return JSON.parse(cached) as T;
-    } catch (err) {
-      this.logger.warn(`Redis get failed for ${key}: ${this.msg(err)}`);
+    const cached = await this.get(key);
+    if (cached !== null) {
+      try {
+        return JSON.parse(cached) as T;
+      } catch (err) {
+        this.logger.warn(`Redis value for ${key} is not JSON: ${this.msg(err)}`);
+      }
     }
 
     const value = await factory();
-
-    try {
-      await this.set(key, JSON.stringify(value), ttlSeconds);
-    } catch (err) {
-      this.logger.warn(`Redis set failed for ${key}: ${this.msg(err)}`);
-    }
-
+    await this.set(key, JSON.stringify(value), ttlSeconds);
     return value;
   }
 
