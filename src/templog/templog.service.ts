@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { CreateTemplogDto } from './dto/create-templog.dto';
 import { UpdateTemplogDto } from './dto/update-templog.dto';
 import { PrismaService } from '../prisma/prisma.service';
-import { dateFormat } from '../common/utils';
+import { dateFormat, isRealDate, LOG_ROW_LIMIT, parsePagination } from '../common/utils';
 import { DevicePayloadDto, JwtPayloadDto } from '../common/dto';
 import { Prisma } from '../generated/prisma/client';
 import { RedisService } from '../redis/redis.service';
@@ -109,8 +109,7 @@ export class TemplogService {
   }
 
   async findAll(current: string, total: string, user: JwtPayloadDto) {
-    const page = parseInt(current) || 1;
-    const perpage = parseInt(total) || 10;
+    const { page, perpage } = parsePagination(current, total);
     const scope = templogScope(user);
 
     return this.redis.getOrSet(`templog:list:${scope.key}:${page}:${perpage}`, 30, () =>
@@ -135,13 +134,14 @@ export class TemplogService {
    * แทนที่จะไล่เขียน logic แยกตาม role ซ้ำอีกรอบแบบที่ Flux query เดิมทำ (ดู common/scope.ts)
    *
    * `filter` = 'YYYY-MM-DD' ดูย้อนหลังเฉพาะวันนั้น, ไม่ใส่ = 24 ชั่วโมงล่าสุด
+   * คืนเฉพาะ `LOG_ROW_LIMIT` รายการล่าสุด
    */
   async findHistory(user: JwtPayloadDto, filter?: string) {
     const scope = templogScope(user);
 
     let range: Prisma.DateTimeFilter;
     if (filter) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(filter)) {
+      if (!isRealDate(filter)) {
         throw new BadRequestException('filter must be YYYY-MM-DD');
       }
       const from = new Date(`${filter}T00:00:00Z`);
@@ -164,6 +164,7 @@ export class TemplogService {
         },
         where: { ...scope.where, isAlert: true, createdAt: range },
         orderBy: { createdAt: 'desc' },
+        take: LOG_ROW_LIMIT,
       }),
     );
   }
@@ -185,6 +186,7 @@ export class TemplogService {
       this.prisma.tempLogs.findMany({
         where: { mcuId: sn },
         orderBy: { createdAt: 'desc' },
+        take: LOG_ROW_LIMIT,
       }),
     );
   }

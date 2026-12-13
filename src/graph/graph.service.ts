@@ -8,6 +8,8 @@ import { assertDeviceVisible, deviceScope } from '../common/scope';
 export interface GraphPoint {
   time: Date;
   temp: number | null;
+  /** หนึ่งเครื่องมีได้หลายโพรบ — client ต้องแยกเส้นตามค่านี้ */
+  probe: string | null;
 }
 
 export interface DailyResult {
@@ -53,12 +55,12 @@ export class GraphService {
     if (!filter) throw new BadRequestException('Invalid filter');
 
     await assertDeviceVisible(this.prisma, sn, user);
-    const cacheKey = `device_legacy_graph:${sn}${filter.split(',').join('')}`;
+    const cacheKey = `device_legacy_graph:${sn}:${filter}`;
     return this.redis.getOrSet(cacheKey, 1800, () => this.queryPoints(sn, filter));
   }
 
   /**
-   * ⚠️ `GROUP BY 1 / ORDER BY 1` เป็นเลขลำดับคอลัมน์โดยตั้งใจ ห้ามเปลี่ยนกลับไปเป็น `GROUP BY time`
+   * ⚠️ `GROUP BY 1, 3 / ORDER BY 1` เป็นเลขลำดับคอลัมน์โดยตั้งใจ ห้ามเปลี่ยนกลับไปเป็น `GROUP BY time`
    *
    * ตาราง TempLogs มีคอลัมน์ชื่อ `time` (text, เก็บ "HH:MM:SS" ที่อุปกรณ์ส่งมา) อยู่จริง
    * ใน Postgres ชื่อคอลัมน์ต้นทางมีลำดับความสำคัญเหนือ output alias ตอน resolve GROUP BY
@@ -74,7 +76,7 @@ export class GraphService {
     if (filter === 'day') {
       // ช่วงสั้น คืนจุดดิบ เหมือน Flux เดิมที่เคส 'day' ไม่ได้เรียก aggregateWindow
       return this.prisma.$queryRaw<GraphPoint[]>`
-        SELECT "createdAt" AS time, "tempValue" AS temp
+        SELECT "createdAt" AS time, "tempValue" AS temp, "probe"
         FROM "TempLogs"
         WHERE "mcuId" = ${sn}
           AND "createdAt" >= (NOW() AT TIME ZONE ${DATA_TIMEZONE}) - INTERVAL '1 day'
@@ -87,12 +89,13 @@ export class GraphService {
       const span = filter === 'week' ? '7 days' : '1 month';
       return this.prisma.$queryRaw<GraphPoint[]>`
         SELECT time_bucket(${bucket}::interval, "createdAt") AS time,
-               first("tempValue", "createdAt") AS temp
+               first("tempValue", "createdAt") AS temp,
+             "probe"
         FROM "TempLogs"
         WHERE "mcuId" = ${sn}
           AND "createdAt" >= (NOW() AT TIME ZONE ${DATA_TIMEZONE}) - ${span}::interval
-        GROUP BY 1
-        ORDER BY 1 ASC
+        GROUP BY 1, 3
+        ORDER BY 1 ASC, 3
       `;
     }
 
@@ -102,13 +105,14 @@ export class GraphService {
     const bucket = bucketFor('range');
     return this.prisma.$queryRaw<GraphPoint[]>`
       SELECT time_bucket(${bucket}::interval, "createdAt") AS time,
-             first("tempValue", "createdAt") AS temp
+             first("tempValue", "createdAt") AS temp,
+             "probe"
       FROM "TempLogs"
       WHERE "mcuId" = ${sn}
         AND "createdAt" >= ${`${from}T00:00:00Z`}::timestamp
         AND "createdAt" <  ${`${to}T00:00:00Z`}::timestamp + INTERVAL '1 day'
-      GROUP BY 1
-      ORDER BY 1 ASC
+      GROUP BY 1, 3
+      ORDER BY 1 ASC, 3
     `;
   }
 

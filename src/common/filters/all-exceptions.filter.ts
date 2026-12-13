@@ -66,6 +66,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
         );
       }
     }
+    // ข้อความของ error ที่ไม่ได้ตั้งใจโยน (Prisma ฯลฯ) มีรายละเอียดภายใน — เก็บไว้ใน log อย่างเดียว
+    if (status >= 500 && !(exception instanceof HttpException)) {
+      message = 'Internal server error';
+    }
     response.status(status).json({
       message: message,
       success: false,

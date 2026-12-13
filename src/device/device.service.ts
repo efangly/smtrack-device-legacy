@@ -6,7 +6,7 @@ import { RedisService } from '../redis/redis.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { AppConfig } from '../config/configuration';
-import { dateFormat } from '../common/utils';
+import { dateFormat, LOG_ROW_LIMIT, parsePagination } from '../common/utils';
 import { JwtPayloadDto } from '../common/dto';
 import { Prisma } from '../generated/prisma/client';
 import { assertDeviceVisible, deviceScope } from '../common/scope';
@@ -21,9 +21,6 @@ function withoutToken<T extends { token?: unknown }>(device: T): Omit<T, 'token'
   delete copy.token;
   return copy;
 }
-
-/** เพดาน log ของ `GET /device/:sn` */
-export const DEVICE_LOG_LIMIT = 1000;
 
 @Injectable()
 export class DeviceService {
@@ -75,8 +72,7 @@ export class DeviceService {
     user: JwtPayloadDto,
   ) {
     const scope = deviceScope(user);
-    const pageNum = Number.isNaN(parseInt(page)) || !page ? 1 : parseInt(page);
-    const perPageNum = Number.isNaN(parseInt(perpage)) || !perpage ? 10 : parseInt(perpage);
+    const { page: pageNum, perpage: perPageNum } = parsePagination(page, perpage);
     const key = `device_legacy:list:${scope.key}:${wardId ?? ''}:${pageNum}:${perPageNum}`;
     if (!filter) {
       const cache = await this.redis.get(key);
@@ -175,7 +171,7 @@ export class DeviceService {
     const log = await this.prisma.tempLogs.findMany({
       where: { mcuId: device.sn, isAlert: false },
       orderBy: { createdAt: 'desc' },
-      take: DEVICE_LOG_LIMIT,
+      take: LOG_ROW_LIMIT,
     });
     const result = { ...device, log };
     await this.redis.set(`device_legacy:one:${id}`, JSON.stringify(result), 15);

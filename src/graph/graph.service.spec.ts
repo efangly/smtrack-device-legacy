@@ -45,6 +45,18 @@ describe('GraphService.findAll', () => {
     expect(sql).toContain(`«${bucket}»`);
   });
 
+  it.each(['day', 'week', 'month', '2026-01-01,2026-01-31'])(
+    'filter=%s แยกข้อมูลตามโพรบ',
+    async (filter) => {
+      const { service, queryRaw } = makeService();
+      await service.findAll('SN-1', filter, SUPER);
+
+      const sql = sqlOf(queryRaw.mock.calls[0]);
+      expect(sql).toContain('"probe"');
+      if (filter !== 'day') expect(sql).toContain('GROUP BY 1, 3');
+    },
+  );
+
   it('ช่วงวันที่แบบ from,to ครอบคลุมถึงสิ้นวันของ to', async () => {
     const { service, queryRaw } = makeService();
     await service.findAll('SN-1', '2026-01-01,2026-01-31', SUPER);

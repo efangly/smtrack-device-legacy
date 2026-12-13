@@ -56,7 +56,7 @@ npm run start:dev
 ผลที่ตามมา:
 
 - **ห้าม** shift `+7 hours` ใน SQL (Flux เดิมมี `timeShift(7h)` เพราะ Influx เก็บ UTC จริง — คนละกรณีกัน)
-- เทียบกับ "ตอนนี้" ต้องใช้ `NOW() AT TIME ZONE 'UTC'` ไม่ใช่ `NOW()` เฉย ๆ
+- เทียบกับ "ตอนนี้" ต้องใช้ `NOW() AT TIME ZONE 'Asia/Bangkok'` ห้ามใช้ `NOW()` เฉย ๆ หรือ `'UTC'`
 - `ENV TZ` ใน Dockerfile เป็นส่วนหนึ่งของ data contract เปลี่ยนแล้วแถวใหม่จะเลื่อนจากแถวเก่าทันที
 
 ### 2. composite PK กับ `prisma migrate`
@@ -71,7 +71,7 @@ DB จริงจึงเป็น `PRIMARY KEY ("id", "createdAt")` แต่
 ### 3. retention policy ลบข้อมูลจริง
 
 `prisma/migrations/*_templogs_retention_policy/` แยกออกมาเป็น migration ต่างหากโดยตั้งใจ —
-apply แล้ว TimescaleDB จะเริ่ม drop chunk ที่เก่ากว่า 6 เดือนภายในไม่กี่นาที
+apply แล้ว TimescaleDB จะเริ่ม drop chunk ที่เก่ากว่าที่ตั้งไว้ (ใช้งานจริง 60 วัน) ภายในไม่กี่นาที
 **ต้อง export เดือนเก่าให้ครบก่อน** อ่านหัวไฟล์ migration ก่อนรันบน production
 
 ---

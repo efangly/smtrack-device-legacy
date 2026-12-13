@@ -1,6 +1,7 @@
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { DEVICE_LOG_LIMIT, DeviceService } from './device.service';
+import { DeviceService } from './device.service';
+import { LOG_ROW_LIMIT } from '../common/utils';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { AppConfig } from '../config/configuration';
@@ -137,7 +138,7 @@ describe('DeviceService.findOne', () => {
 
     expect(findUnique.mock.calls[0][0].select).not.toHaveProperty('token');
     expect(findUnique.mock.calls[0][0].select).not.toHaveProperty('log');
-    expect(findLogs).toHaveBeenCalledWith(expect.objectContaining({ take: DEVICE_LOG_LIMIT }));
+    expect(findLogs).toHaveBeenCalledWith(expect.objectContaining({ take: LOG_ROW_LIMIT }));
     expect(result).toEqual({ sn: 'SN-1', log: [{ id: 'log-1' }] });
   });
 });

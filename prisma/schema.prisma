@@ -32,7 +32,7 @@ model Devices {
   updatedAt    DateTime   @default(now()) @updatedAt
 }
 
-/// hypertable ของ TimescaleDB — partition ตาม `createdAt`, chunk ละ 1 เดือน, retention 6 เดือน
+/// hypertable ของ TimescaleDB — partition ตาม `createdAt`, chunk ละ 1 เดือน, retention 60 วัน (ตั้งใน DB)
 ///
 /// ⚠️ PK จริงใน DB เป็น composite ("id", "createdAt") เพราะ hypertable บังคับให้ partitioning column
 /// ต้องอยู่ใน PK ด้วย แต่ Prisma ประกาศ composite คู่กับ @default(uuid()) ไม่ได้ จึงคง @id เดี่ยวไว้
@@ -40,7 +40,7 @@ model Devices {
 /// — ต้องเปิดไฟล์ migration แก้มือ ลบบรรทัดพวกนั้นทิ้งก่อน apply เสมอ
 ///
 /// ⚠️ `createdAt` เก็บ "เวลาไทยที่ถูกแปะ Z" ไม่ใช่ UTC จริง (ดู src/common/utils/date.util.ts)
-/// เทียบเวลาใน raw SQL ต้องใช้ NOW() AT TIME ZONE 'UTC' ห้าม shift +7 ชั่วโมงซ้ำ
+/// เทียบเวลาใน raw SQL ต้องใช้ NOW() AT TIME ZONE 'Asia/Bangkok' ห้าม shift +7 ชั่วโมงซ้ำ
 model TempLogs {
   id        String   @id @default(uuid())
   mcuId     String

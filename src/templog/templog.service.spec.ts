@@ -136,3 +136,37 @@ describe('TemplogService.create — rate limit', () => {
     expect(create).toHaveBeenCalled();
   });
 });
+
+describe('TemplogService — เพดานจำนวนแถว', () => {
+  const SUPER = { id: 'u', name: 'u', role: 'SUPER', departmentIds: [] };
+
+  function makeReader() {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const prisma = { tempLogs: { findMany } } as unknown as PrismaService;
+    const redis = {
+      getOrSet: jest.fn((_k: string, _t: number, factory: () => Promise<unknown>) => factory()),
+    } as unknown as RedisService;
+    const service = new TemplogService(prisma, redis, {} as ConfigService<AppConfig>);
+    return { service, findMany };
+  }
+
+  it('log ของเครื่องเดียวและประวัติ alert จำกัดที่ 1,000 แถว', async () => {
+    const { service, findMany } = makeReader();
+    await service.findOne('SN-1', SUPER);
+    await service.findHistory(SUPER);
+
+    expect(findMany.mock.calls.map(([args]) => args.take)).toEqual([1000, 1000]);
+  });
+
+  it('perpage ไม่เกิน 100', async () => {
+    const { service, findMany } = makeReader();
+    await service.findAll('-3', '999999', SUPER);
+
+    expect(findMany.mock.calls[0][0]).toMatchObject({ take: 100, skip: 0 });
+  });
+
+  it('วันที่ที่ไม่มีจริงตอบ 400', async () => {
+    const { service } = makeReader();
+    await expect(service.findHistory(SUPER, '2026-13-45')).rejects.toThrow(BadRequestException);
+  });
+});
