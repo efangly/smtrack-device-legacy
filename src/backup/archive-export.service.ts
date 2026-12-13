@@ -114,16 +114,18 @@ export class ArchiveExportService {
     const { from, to } = monthRange(month);
     const key = archiveObjectKey(month);
 
-    // เดือนที่ chunk ถูกลบจากตารางไปแล้ว: export ตอนนี้จะได้ไฟล์ว่างแล้วเขียนทับไฟล์จริงที่เคยเก็บไว้
-    // (จำนวนแถวไฟล์ 0 = ตาราง 0 ผ่านการตรวจ) จึงต้องกันตั้งแต่ก่อนเริ่ม
+    // เดือนที่ retention ลบ chunk ไปแล้วบางส่วนหรือทั้งหมด: export ตอนนี้จะได้ไฟล์ไม่ครบเขียนทับ
+    // ไฟล์เต็มที่เคยเก็บไว้ (แถวในไฟล์ = แถวในตาราง จึงผ่านการตรวจท้าย method) ต้องกันก่อนเริ่ม
     const existing = await this.prisma.archiveExport.findUnique({ where: { month: from } });
-    if (
-      existing &&
-      (await this.prisma.tempLogs.count({ where: { createdAt: { gte: from, lt: to } } })) === 0
-    ) {
-      throw new ConflictException(
-        `เดือน ${month} ไม่มีแถวในตารางแล้วแต่เคย export ไว้ (${existing.rowCount} rows) — ไม่เขียนทับ`,
-      );
+    if (existing) {
+      const current = await this.prisma.tempLogs.count({
+        where: { createdAt: { gte: from, lt: to } },
+      });
+      if (current < existing.rowCount) {
+        throw new ConflictException(
+          `เดือน ${month} เหลือในตาราง ${current} rows น้อยกว่าที่เคย export ไว้ (${existing.rowCount} rows) — ไม่เขียนทับ`,
+        );
+      }
     }
     this.logger.log(`exporting ${month} -> s3://${this.storage.bucket}/${key}`);
 
