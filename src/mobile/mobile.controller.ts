@@ -17,7 +17,7 @@ export class MobileController {
   }
 
   @Get(':ward')
-  async findOne(@Param('ward') ward: string) {
-    return this.mobileService.findDeviceByWard(ward);
+  async findOne(@Param('ward') ward: string, @Request() req: { user: JwtPayloadDto }) {
+    return this.mobileService.findDeviceByWard(ward, req.user);
   }
 }

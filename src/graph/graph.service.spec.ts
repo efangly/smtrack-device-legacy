@@ -3,6 +3,8 @@ import { GraphService } from './graph.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 
+const SUPER = { id: 'u', name: 'u', role: 'SUPER', departmentIds: [] };
+
 /** ประกอบ tagged-template ที่ $queryRaw ได้รับ กลับมาเป็นสตริงเพื่อตรวจเนื้อ SQL */
 function sqlOf(call: unknown[]): string {
   const [strings, ...values] = call as [TemplateStringsArray, ...unknown[]];
@@ -22,7 +24,7 @@ function makeService() {
 describe('GraphService.findAll', () => {
   it('filter=day คืนจุดดิบ ไม่ time_bucket', async () => {
     const { service, queryRaw } = makeService();
-    await service.findAll('SN-1', 'day');
+    await service.findAll('SN-1', 'day', SUPER);
 
     const sql = sqlOf(queryRaw.mock.calls[0]);
     expect(sql).not.toContain('time_bucket');
@@ -36,7 +38,7 @@ describe('GraphService.findAll', () => {
     ['TMS-1', 'month', '1 hour'],
   ])('%s filter=%s ใช้ bucket %s', async (sn, filter, bucket) => {
     const { service, queryRaw } = makeService();
-    await service.findAll(sn, filter);
+    await service.findAll(sn, filter, SUPER);
 
     const sql = sqlOf(queryRaw.mock.calls[0]);
     expect(sql).toContain('time_bucket');
@@ -45,7 +47,7 @@ describe('GraphService.findAll', () => {
 
   it('ช่วงวันที่แบบ from,to ครอบคลุมถึงสิ้นวันของ to', async () => {
     const { service, queryRaw } = makeService();
-    await service.findAll('SN-1', '2026-01-01,2026-01-31');
+    await service.findAll('SN-1', '2026-01-01,2026-01-31', SUPER);
 
     const sql = sqlOf(queryRaw.mock.calls[0]);
     expect(sql).toContain('«2026-01-01T00:00:00Z»');
@@ -61,7 +63,7 @@ describe('GraphService.findAll', () => {
     'filter=%s เทียบ "ตอนนี้" ในโซนเดียวกับที่ข้อมูลเก็บไว้',
     async (filter) => {
       const { service, queryRaw } = makeService();
-      await service.findAll('SN-1', filter);
+      await service.findAll('SN-1', filter, SUPER);
 
       const sql = sqlOf(queryRaw.mock.calls[0]);
       expect(sql).toContain('NOW() AT TIME ZONE «Asia/Bangkok»');
@@ -73,8 +75,8 @@ describe('GraphService.findAll', () => {
 
   it('sn หรือ filter ว่าง ต้อง throw', async () => {
     const { service } = makeService();
-    await expect(service.findAll('', 'day')).rejects.toThrow(BadRequestException);
-    await expect(service.findAll('SN-1', '')).rejects.toThrow(BadRequestException);
+    await expect(service.findAll('', 'day', SUPER)).rejects.toThrow(BadRequestException);
+    await expect(service.findAll('SN-1', '', SUPER)).rejects.toThrow(BadRequestException);
   });
 });
 
@@ -92,7 +94,7 @@ describe('GraphService.dailyResult', () => {
       getOrSet: jest.fn((_k: string, _t: number, f: () => Promise<unknown>) => f()),
     } as unknown as RedisService;
 
-    const result = await new GraphService(prisma, redis).dailyResult('2026-01-15');
+    const result = await new GraphService(prisma, redis).dailyResult('2026-01-15', SUPER);
 
     expect(result).toEqual([
       { sn: 'SN-1', freq: 3, notification: 2 },
@@ -102,7 +104,7 @@ describe('GraphService.dailyResult', () => {
 
   it('ตัดอุปกรณ์ TMS ออกจากการนับ freq', async () => {
     const { service, queryRaw } = makeService();
-    await service.dailyResult('2026-01-15');
+    await service.dailyResult('2026-01-15', SUPER);
 
     expect(sqlOf(queryRaw.mock.calls[0])).toContain("NOT LIKE 'TMS%'");
   });

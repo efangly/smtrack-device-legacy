@@ -8,6 +8,7 @@ import { DevicePayloadDto, JwtPayloadDto } from '../common/dto';
 import { Prisma } from '../generated/prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { AppConfig } from '../config/configuration';
+import { assertDeviceVisible, templogScope } from '../common/scope';
 
 /** เกินจำนวนนี้ใน 5 นาที = ปฏิเสธ request (อุปกรณ์ตระกูล TMS ได้รับการยกเว้น) */
 const RATE_LIMIT_PER_WINDOW = 50;
@@ -110,9 +111,9 @@ export class TemplogService {
   async findAll(current: string, total: string, user: JwtPayloadDto) {
     const page = parseInt(current) || 1;
     const perpage = parseInt(total) || 10;
-    const { conditions, key } = this.findCondition(user);
+    const scope = templogScope(user);
 
-    return this.redis.getOrSet(`${key}${page}${perpage}`, 30, () =>
+    return this.redis.getOrSet(`templog:list:${scope.key}:${page}:${perpage}`, 30, () =>
       this.prisma.tempLogs.findMany({
         take: perpage,
         skip: (page - 1) * perpage,
@@ -122,7 +123,7 @@ export class TemplogService {
           createdAt: true,
           device: { select: { serial: true } },
         },
-        where: conditions,
+        where: { ...scope.where, isAlert: true },
         orderBy: { createdAt: 'desc' },
       }),
     );
@@ -130,13 +131,13 @@ export class TemplogService {
 
   /**
    * ประวัติ alert — เดิมอ่านจาก measurement `templog-alert` ของ InfluxDB
-   * ตอนนี้อ่านจาก TempLogs ตรง ๆ โดยใช้เงื่อนไขสิทธิ์ชุดเดียวกับ findAll (findCondition)
-   * แทนที่จะไล่เขียน logic แยกตาม role ซ้ำอีกรอบแบบที่ Flux query เดิมทำ
+   * ตอนนี้อ่านจาก TempLogs ตรง ๆ โดยใช้เงื่อนไขสิทธิ์ชุดเดียวกับ findAll (templogScope)
+   * แทนที่จะไล่เขียน logic แยกตาม role ซ้ำอีกรอบแบบที่ Flux query เดิมทำ (ดู common/scope.ts)
    *
    * `filter` = 'YYYY-MM-DD' ดูย้อนหลังเฉพาะวันนั้น, ไม่ใส่ = 24 ชั่วโมงล่าสุด
    */
   async findHistory(user: JwtPayloadDto, filter?: string) {
-    const { conditions, key } = this.findCondition(user);
+    const scope = templogScope(user);
 
     let range: Prisma.DateTimeFilter;
     if (filter) {
@@ -152,7 +153,7 @@ export class TemplogService {
       range = { gte: dateFormat(new Date(Date.now() - 24 * 60 * 60 * 1000)) };
     }
 
-    return this.redis.getOrSet(`templog-history:${key}:${filter ?? 'recent'}`, 30, () =>
+    return this.redis.getOrSet(`templog-history:${scope.key}:${filter ?? 'recent'}`, 30, () =>
       this.prisma.tempLogs.findMany({
         select: {
           mcuId: true,
@@ -161,28 +162,25 @@ export class TemplogService {
           createdAt: true,
           device: { select: { name: true, wardName: true, hospitalName: true } },
         },
-        where: { ...conditions, createdAt: range },
+        where: { ...scope.where, isAlert: true, createdAt: range },
         orderBy: { createdAt: 'desc' },
       }),
     );
   }
 
-  async findDashboard(ward?: string) {
+  async findDashboard(user: JwtPayloadDto, ward?: string) {
+    const scope = templogScope(user);
+    const and: Prisma.TempLogsWhereInput[] = [scope.where, ward ? { device: { ward } } : {}];
     const [temp, door, plug] = await this.prisma.$transaction([
-      this.prisma.tempLogs.count({
-        where: ward ? { isAlert: true, device: { ward } } : { isAlert: true },
-      }),
-      this.prisma.tempLogs.count({
-        where: ward ? { door: true, device: { ward } } : { door: true },
-      }),
-      this.prisma.tempLogs.count({
-        where: ward ? { plugin: true, device: { ward } } : { plugin: true },
-      }),
+      this.prisma.tempLogs.count({ where: { isAlert: true, AND: and } }),
+      this.prisma.tempLogs.count({ where: { door: true, AND: and } }),
+      this.prisma.tempLogs.count({ where: { plugin: true, AND: and } }),
     ]);
     return { temp, door, plug };
   }
 
-  async findOne(sn: string) {
+  async findOne(sn: string, user: JwtPayloadDto) {
+    await assertDeviceVisible(this.prisma, sn, user);
     return this.redis.getOrSet(`templog:${sn}`, 30, () =>
       this.prisma.tempLogs.findMany({
         where: { mcuId: sn },
@@ -202,32 +200,5 @@ export class TemplogService {
     const result = await this.prisma.tempLogs.delete({ where: { id } });
     await this.redis.delByPattern('templog*');
     return result;
-  }
-
-  /** ขอบเขตข้อมูลที่ user แต่ละ role มองเห็นได้ + cache key prefix ที่คู่กัน */
-  private findCondition(user: JwtPayloadDto): {
-    conditions: Prisma.TempLogsWhereInput;
-    key: string;
-  } {
-    switch (user.role) {
-      case 'LEGACY_USER':
-        return {
-          conditions: { isAlert: true, device: { ward: user.wardId } },
-          key: `templog:${user.wardId}`,
-        };
-      case 'LEGACY_ADMIN':
-      case 'ADMIN':
-        return {
-          conditions: { isAlert: true, device: { hospital: user.hosId } },
-          key: `templog:${user.hosId}`,
-        };
-      case 'SERVICE':
-        return {
-          conditions: { isAlert: true, NOT: { device: { hospital: 'HID-DEVELOPMENT' } } },
-          key: 'templog:HID-DEVELOPMENT',
-        };
-      default:
-        return { conditions: { isAlert: true }, key: 'templog' };
-    }
   }
 }

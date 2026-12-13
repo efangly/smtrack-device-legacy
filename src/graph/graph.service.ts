@@ -2,6 +2,8 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { DATA_TIMEZONE } from '../common/constants/timezone';
+import { JwtPayloadDto } from '../common/dto';
+import { assertDeviceVisible, deviceScope } from '../common/scope';
 
 export interface GraphPoint {
   time: Date;
@@ -46,10 +48,11 @@ export class GraphService {
     private readonly redis: RedisService,
   ) {}
 
-  async findAll(sn: string, filter: string): Promise<GraphPoint[]> {
+  async findAll(sn: string, filter: string, user: JwtPayloadDto): Promise<GraphPoint[]> {
     if (!sn) throw new BadRequestException('Invalid sn');
     if (!filter) throw new BadRequestException('Invalid filter');
 
+    await assertDeviceVisible(this.prisma, sn, user);
     const cacheKey = `device_legacy_graph:${sn}${filter.split(',').join('')}`;
     return this.redis.getOrSet(cacheKey, 1800, () => this.queryPoints(sn, filter));
   }
@@ -118,7 +121,16 @@ export class GraphService {
    * TODO: ตอน volume โตกว่านี้ ควรทำเป็น continuous aggregate ของ TimescaleDB
    * แทนการสแกน chunk ทั้งวันใหม่ทุกครั้งที่เรียก
    */
-  async dailyResult(date: string): Promise<DailyResult[]> {
+  async dailyResult(date: string, user: JwtPayloadDto): Promise<DailyResult[]> {
+    const all = await this.dailyResultOfAllDevices(date);
+    const { where } = deviceScope(user);
+    if (!where) return all;
+    const devices = await this.prisma.devices.findMany({ where, select: { sn: true } });
+    const visible = new Set(devices.map((device) => device.sn));
+    return all.filter((row) => visible.has(row.sn));
+  }
+
+  private async dailyResultOfAllDevices(date: string): Promise<DailyResult[]> {
     return this.redis.getOrSet(`device_legacy_daily:${date}`, 1800, async () => {
       const from = `${date}T00:00:00Z`;
 

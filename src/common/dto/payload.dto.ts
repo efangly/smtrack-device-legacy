@@ -1,4 +1,4 @@
-import { IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class JwtPayloadDto {
   @IsString()
@@ -13,11 +13,13 @@ export class JwtPayloadDto {
   @MaxLength(150)
   role: string;
 
+  /** hospital id */
+  @IsOptional()
   @IsString()
   @MaxLength(150)
-  hosId: string;
+  tenantId?: string;
 
-  @IsString()
-  @MaxLength(150)
-  wardId: string;
+  /** ward id */
+  @IsString({ each: true })
+  departmentIds: string[];
 }

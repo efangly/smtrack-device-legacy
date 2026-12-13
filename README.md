@@ -76,6 +76,21 @@ apply แล้ว TimescaleDB จะเริ่ม drop chunk ที่เก�
 
 ---
 
+## สิทธิ์การเห็นข้อมูล (`src/common/scope.ts`)
+
+รับเฉพาะ access token ของ auth v2 (`tenantId`, `departmentIds` — id ชุดเดียวกับ hospital/ward เดิม)
+`JWT_SECRET` ต้องตรงกับของ auth v2 และ token v1 ได้ 401 จึงต้อง deploy พร้อม cutover
+
+| role | เห็นอะไร |
+|---|---|
+| `SUPER` | ทุกเครื่อง |
+| `SERVICE` | ทุกโรงพยาบาลยกเว้น `HID-DEVELOPMENT` |
+| `ADMIN`, `LEGACY_ADMIN` | โรงพยาบาลของตัวเอง |
+| role อื่นทั้งหมด | เฉพาะวอร์ดของตัวเอง ไม่มีวอร์ด = ไม่เห็นอะไร |
+
+route ที่ระบุเครื่องตรง ๆ ตอบ 404 เมื่ออยู่นอกสิทธิ์ route ใหม่ที่อ่าน `Devices` หรือ `TempLogs`
+ต้องใช้ `deviceScope` / `templogScope` / `assertDeviceVisible` เสมอ และใส่ scope ใน cache key
+
 ## Archive
 
 - **cron** ตี 3 ของวันที่ 1 ทุกเดือน export **เดือนที่แล้ว** (retention 60 วัน = `ARCHIVE_RETENTION_DAYS`

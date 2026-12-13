@@ -9,6 +9,7 @@ import { AppConfig } from '../config/configuration';
 import { dateFormat } from '../common/utils';
 import { JwtPayloadDto } from '../common/dto';
 import { Prisma } from '../generated/prisma/client';
+import { assertDeviceVisible, deviceScope } from '../common/scope';
 import { OnlineDto } from './dto/online.dto';
 
 @Injectable()
@@ -50,38 +51,37 @@ export class DeviceService {
     perpage: string,
     user: JwtPayloadDto,
   ) {
-    const { conditions, key } = this.findCondition(user);
-    let search = {} as Prisma.DevicesWhereInput;
-    if (filter) {
-      search = {
-        OR: [
-          { name: { contains: filter } },
-          { sn: { contains: filter } },
-          { wardName: { contains: filter } },
-          { hospitalName: { contains: filter } },
-        ],
-      };
-    } else {
-      const cache = await this.redis.get(
-        wardId
-          ? `device_legacy:${wardId}${page || 0}${perpage || 10}`
-          : `${key}${page || 0}${perpage || 10}`,
-      );
-      if (cache) return JSON.parse(cache);
-    }
+    const scope = deviceScope(user);
     const pageNum = Number.isNaN(parseInt(page)) || !page ? 1 : parseInt(page);
     const perPageNum = Number.isNaN(parseInt(perpage)) || !perpage ? 10 : parseInt(perpage);
+    const key = `device_legacy:list:${scope.key}:${wardId ?? ''}:${pageNum}:${perPageNum}`;
+    if (!filter) {
+      const cache = await this.redis.get(key);
+      if (cache) return JSON.parse(cache);
+    }
+
+    // `ward` และ `filter` ที่ client ส่งมาทำได้แค่ทำให้แคบลง — สิทธิ์ต้อง AND อยู่เสมอ
+    const where: Prisma.DevicesWhereInput = {
+      AND: [
+        scope.where ?? { NOT: { hospital: '0' } },
+        wardId ? { OR: [{ ward: wardId }, { hospital: wardId }] } : {},
+        filter
+          ? {
+              OR: [
+                { name: { contains: filter } },
+                { sn: { contains: filter } },
+                { wardName: { contains: filter } },
+                { hospitalName: { contains: filter } },
+              ],
+            }
+          : {},
+      ],
+    };
     const [devices, total] = await this.prisma.$transaction([
       this.prisma.devices.findMany({
         skip: (pageNum - 1) * perPageNum,
         take: perPageNum,
-        where: filter
-          ? {
-              AND: [wardId ? { OR: [{ ward: wardId }, { hospital: wardId }] } : conditions, search],
-            }
-          : wardId
-            ? { OR: [{ ward: wardId }, { hospital: wardId }] }
-            : conditions,
+        where,
         select: {
           id: true,
           sn: true,
@@ -101,29 +101,16 @@ export class DeviceService {
         },
         orderBy: { seq: 'asc' },
       }),
-      this.prisma.devices.count({
-        where: filter
-          ? {
-              AND: [wardId ? { OR: [{ ward: wardId }, { hospital: wardId }] } : conditions, search],
-            }
-          : wardId
-            ? { OR: [{ ward: wardId }, { hospital: wardId }] }
-            : conditions,
-      }),
+      this.prisma.devices.count({ where }),
     ]);
     if (devices.length > 0 && !filter)
-      await this.redis.set(
-        wardId
-          ? `device_legacy:${wardId}${page || 0}${perpage || 10}`
-          : `${key}${page || 0}${perpage || 10}`,
-        JSON.stringify({ total, devices }),
-        10,
-      );
+      await this.redis.set(key, JSON.stringify({ total, devices }), 10);
     return { total, devices };
   }
 
-  async findOne(id: string) {
-    const cache = await this.redis.get(`device_legacy:${id}`);
+  async findOne(id: string, user: JwtPayloadDto) {
+    await assertDeviceVisible(this.prisma, id, user);
+    const cache = await this.redis.get(`device_legacy:one:${id}`);
     if (cache) return JSON.parse(cache);
     const result = await this.prisma.devices.findUnique({
       where: { sn: id },
@@ -145,16 +132,17 @@ export class DeviceService {
       },
     });
     if (!result) throw new NotFoundException('Device not found');
-    await this.redis.set(`device_legacy:${id}`, JSON.stringify(result), 15);
+    await this.redis.set(`device_legacy:one:${id}`, JSON.stringify(result), 15);
     return result;
   }
 
   async getDeviceList(user: JwtPayloadDto) {
-    const { conditions, key } = this.findCondition(user);
+    const scope = deviceScope(user);
+    const key = `device_legacy:names:${scope.key}`;
     const cache = await this.redis.get(key);
     if (cache) return JSON.parse(cache);
     const result = await this.prisma.devices.findMany({
-      where: conditions,
+      where: scope.where ?? { NOT: { hospital: '0' } },
       select: {
         id: true,
         sn: true,
@@ -192,37 +180,5 @@ export class DeviceService {
     await this.prisma.devices.delete({ where: { sn: id } });
     await this.redis.delByPattern('device_legacy*');
     return 'Device deleted successfully';
-  }
-
-  private findCondition(user: JwtPayloadDto): {
-    conditions: Prisma.DevicesWhereInput | undefined;
-    key: string;
-  } {
-    let conditions: Prisma.DevicesWhereInput | undefined = undefined;
-    let key = '';
-    switch (user.role) {
-      case 'LEGACY_USER':
-        conditions = { ward: user.wardId };
-        key = `device_legacy:${user.wardId}`;
-        break;
-      case 'LEGACY_ADMIN':
-        conditions = { hospital: user.hosId };
-        key = `device_legacy:${user.hosId}`;
-        break;
-      case 'ADMIN':
-        conditions = { hospital: user.hosId };
-        key = `device_legacy:${user.hosId}`;
-        break;
-      case 'SERVICE':
-        conditions = { NOT: { hospital: 'HID-DEVELOPMENT' } };
-        key = 'device_legacy:HID-DEVELOPMENT';
-        break;
-      default:
-        conditions = {
-          NOT: [{ hospital: '0' }],
-        };
-        key = 'device_legacy';
-    }
-    return { conditions, key };
   }
 }

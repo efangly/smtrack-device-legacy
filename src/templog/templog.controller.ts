@@ -63,8 +63,8 @@ export class TemplogController {
 
   @Get('dashboard/count')
   @UseGuards(JwtAuthGuard)
-  async findDashboard(@Query('ward') ward: string) {
-    return this.templogService.findDashboard(ward);
+  async findDashboard(@Query('ward') ward: string, @Request() req: { user: JwtPayloadDto }) {
+    return this.templogService.findDashboard(req.user, ward);
   }
 
   @Get('history/notification')
@@ -75,8 +75,8 @@ export class TemplogController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  async findOne(@Param('id') id: string) {
-    return this.templogService.findOne(id);
+  async findOne(@Param('id') id: string, @Request() req: { user: JwtPayloadDto }) {
+    return this.templogService.findOne(id, req.user);
   }
 
   // @Roles ต้องมาคู่กับ RolesGuard เสมอ ไม่งั้นเป็นแค่ metadata ที่ไม่มีใครอ่าน

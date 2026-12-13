@@ -52,8 +52,8 @@ export class DeviceController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.deviceService.findOne(id);
+  async findOne(@Param('id') id: string, @Request() req: { user: JwtPayloadDto }) {
+    return this.deviceService.findOne(id, req.user);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
