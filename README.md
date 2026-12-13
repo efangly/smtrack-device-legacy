@@ -3,7 +3,7 @@
 Service ฝั่ง legacy ของ SMtrack — รับ temperature log จากอุปกรณ์รุ่นเก่า, จัดการ device,
 ทำกราฟ/รายงาน และ archive ข้อมูลเก่าขึ้น object storage
 
-**NestJS 11 · Prisma 7 · TimescaleDB · Redis · MinIO/S3**
+**NestJS 11 · Prisma 7 · TimescaleDB · Redis · RustFS/S3**
 
 ---
 
@@ -13,7 +13,7 @@ Service ฝั่ง legacy ของ SMtrack — รับ temperature log จ�
 |---|---|
 | Postgres + **InfluxDB** (เขียนซ้ำสองที่) | **TimescaleDB** ที่เดียว — กราฟ/ประวัติเป็น `time_bucket` SQL |
 | `POST /templog` แค่ `emit` เข้า `templog_queue` ให้ consumer ภายนอกเขียน DB | เขียนลง TimescaleDB **ตรง ๆ** response คือแถวที่ commit แล้วจริง |
-| backup = `deleteMany` ลบ log เก่ากว่าเที่ยงคืนทิ้ง (ข้อมูลหายถาวร) | **archive จริง** — gzip CSV + sha256 ขึ้น S3/MinIO, restore กลับได้ |
+| backup = `deleteMany` ลบ log เก่ากว่าเที่ยงคืนทิ้ง (ข้อมูลหายถาวร) | **archive จริง** — gzip CSV + sha256 ขึ้น S3/RustFS, restore กลับได้ |
 | Prisma 6 (Rust engine) | Prisma 7 + `@prisma/adapter-pg` |
 | `process.env` กระจายทั่วโค้ด, RabbitMQ URL production hardcode ไว้ | typed `AppConfig` + `ConfigService` ที่เดียว |
 | `JsonLogger` ที่ปิด log level `log` ไว้ | `nestjs-pino` (JSON บน prod, pretty บน dev) |
@@ -32,7 +32,7 @@ docker compose up -d --build
 
 # API      → http://localhost:8080/legacy
 # Swagger  → http://localhost:8080/docs
-# MinIO UI → http://localhost:9101   (minioadmin / minioadmin)
+# RustFS UI → http://localhost:9101   (minioadmin / minioadmin)
 ```
 
 รันแบบ local (ต้องมี TimescaleDB + Redis อยู่แล้ว):
