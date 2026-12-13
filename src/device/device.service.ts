@@ -97,15 +97,33 @@ export class DeviceService {
           serial: true,
           online: true,
           token: true,
-          log: { where: { isAlert: false }, take: 1, orderBy: { createdAt: 'desc' } },
         },
         orderBy: { seq: 'asc' },
       }),
       this.prisma.devices.count({ where }),
     ]);
-    if (devices.length > 0 && !filter)
-      await this.redis.set(key, JSON.stringify({ total, devices }), 10);
-    return { total, devices };
+    const result = { total, devices: await this.withLatestLog(devices) };
+    if (devices.length > 0 && !filter) await this.redis.set(key, JSON.stringify(result), 10);
+    return result;
+  }
+
+  /**
+   * แนบ log ปกติล่าสุดให้แต่ละเครื่อง
+   *
+   * ต้องถามทีละเครื่อง: `log: { take: 1 }` ใน select ไม่ได้กลายเป็น LIMIT ใน SQL
+   * Prisma จะโหลด log ทั้งหมดของทุกเครื่องมาตัดในหน่วยความจำ
+   * แต่ละ query ใช้ index ("mcuId", "createdAt" DESC)
+   */
+  private withLatestLog<T extends { sn: string }>(devices: T[]) {
+    return Promise.all(
+      devices.map(async (device) => {
+        const latest = await this.prisma.tempLogs.findFirst({
+          where: { mcuId: device.sn, isAlert: false },
+          orderBy: { createdAt: 'desc' },
+        });
+        return { ...device, log: latest ? [latest] : [] };
+      }),
+    );
   }
 
   async findOne(id: string, user: JwtPayloadDto) {
