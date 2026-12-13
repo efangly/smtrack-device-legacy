@@ -23,7 +23,7 @@ export class DeviceService {
   async create(deviceDto: CreateDeviceDto) {
     const device = await this.prisma.devices.findUnique({ where: { sn: deviceDto.sn } });
     if (device) throw new BadRequestException('Device already exists');
-    const seq = await this.prisma.devices.findMany({ take: 1, orderBy: { createdAt: 'desc' } });
+    const seq = await this.prisma.devices.findMany({ take: 1, orderBy: { seq: 'desc' } });
     deviceDto.seq = seq.length === 0 ? 1 : seq[0].seq + 1;
     deviceDto.token = this.jwtService.sign(
       {

@@ -4,6 +4,7 @@ import { DeviceService } from './device.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { AppConfig } from '../config/configuration';
+import { CreateDeviceDto } from './dto/create-device.dto';
 
 const SUPER = { id: 'u', name: 'u', role: 'SUPER', departmentIds: [] };
 
@@ -57,5 +58,28 @@ describe('DeviceService.findAll', () => {
         { sn: 'SN-EMPTY', log: [] },
       ],
     });
+  });
+});
+
+describe('DeviceService.create', () => {
+  // แถวที่สร้างล่าสุดไม่จำเป็นต้องมี seq มากที่สุด (ข้อมูลที่ sync มามีเวลาไทยปน UTC)
+  // ถ้าใช้ createdAt จะได้ seq ซ้ำแล้วสร้างอุปกรณ์ไม่ได้ (409)
+  it('กำหนด seq ต่อจากค่าที่มากที่สุด', async () => {
+    const findMany = jest.fn().mockResolvedValue([{ seq: 7 }]);
+    const create = jest.fn().mockResolvedValue({});
+    const prisma = {
+      devices: { findUnique: jest.fn().mockResolvedValue(null), findMany, create },
+    } as unknown as PrismaService;
+    const service = new DeviceService(
+      prisma,
+      { delByPattern: jest.fn() } as unknown as RedisService,
+      { sign: jest.fn().mockReturnValue('token') } as unknown as JwtService,
+      { get: jest.fn() } as unknown as ConfigService<AppConfig>,
+    );
+
+    await service.create({ sn: 'SN-NEW' } as CreateDeviceDto);
+
+    expect(findMany).toHaveBeenCalledWith({ take: 1, orderBy: { seq: 'desc' } });
+    expect(create.mock.calls[0][0].data.seq).toBe(8);
   });
 });
