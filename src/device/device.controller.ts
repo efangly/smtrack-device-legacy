@@ -56,6 +56,14 @@ export class DeviceController {
     return this.deviceService.findOne(id, req.user);
   }
 
+  /** token สำหรับติดตั้งเครื่อง — endpoint อื่นไม่คืนค่านี้ */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Get(':id/token')
+  @Roles(Role.SUPER, Role.SERVICE)
+  async getToken(@Param('id') id: string, @Request() req: { user: JwtPayloadDto }) {
+    return this.deviceService.getToken(id, req.user);
+  }
+
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Get('/devices/list')
   async findDeviceList(@Request() req: { user: JwtPayloadDto }) {

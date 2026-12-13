@@ -1,6 +1,6 @@
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { DeviceService } from './device.service';
+import { DEVICE_LOG_LIMIT, DeviceService } from './device.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { AppConfig } from '../config/configuration';
@@ -81,5 +81,63 @@ describe('DeviceService.create', () => {
 
     expect(findMany).toHaveBeenCalledWith({ take: 1, orderBy: { seq: 'desc' } });
     expect(create.mock.calls[0][0].data.seq).toBe(8);
+  });
+});
+
+describe('DeviceService กับ device token', () => {
+  const row = { sn: 'SN-1', name: 'n', token: 'secret' };
+
+  function makeTokenService() {
+    const devices = {
+      findUnique: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([{ seq: 1 }]),
+      create: jest.fn().mockResolvedValue(row),
+      update: jest.fn().mockResolvedValue(row),
+      count: jest.fn().mockResolvedValue(1),
+    };
+    const service = new DeviceService(
+      { devices } as unknown as PrismaService,
+      { delByPattern: jest.fn() } as unknown as RedisService,
+      { sign: jest.fn().mockReturnValue('secret') } as unknown as JwtService,
+      { get: jest.fn() } as unknown as ConfigService<AppConfig>,
+    );
+    return { service, devices };
+  }
+
+  it('ไม่คืน token จาก create และ update', async () => {
+    const { service } = makeTokenService();
+
+    expect(await service.create({ sn: 'SN-1' } as CreateDeviceDto)).not.toHaveProperty('token');
+    expect(await service.update('SN-1', {})).not.toHaveProperty('token');
+  });
+
+  it('ไม่ select token ในรายการอุปกรณ์', async () => {
+    const { service, findMany } = makeService(['SN-1']);
+    await service.findAll('', '', '1', '10', SUPER);
+
+    expect(findMany.mock.calls[0][0].select).not.toHaveProperty('token');
+  });
+});
+
+describe('DeviceService.findOne', () => {
+  it('ไม่ select token และจำกัดจำนวน log', async () => {
+    const findUnique = jest.fn().mockResolvedValue({ sn: 'SN-1' });
+    const findLogs = jest.fn().mockResolvedValue([{ id: 'log-1' }]);
+    const service = new DeviceService(
+      {
+        devices: { findFirst: jest.fn().mockResolvedValue({ sn: 'SN-1' }), findUnique },
+        tempLogs: { findMany: findLogs },
+      } as unknown as PrismaService,
+      { get: jest.fn().mockResolvedValue(null), set: jest.fn() } as unknown as RedisService,
+      {} as JwtService,
+      {} as ConfigService<AppConfig>,
+    );
+
+    const result = await service.findOne('SN-1', SUPER);
+
+    expect(findUnique.mock.calls[0][0].select).not.toHaveProperty('token');
+    expect(findUnique.mock.calls[0][0].select).not.toHaveProperty('log');
+    expect(findLogs).toHaveBeenCalledWith(expect.objectContaining({ take: DEVICE_LOG_LIMIT }));
+    expect(result).toEqual({ sn: 'SN-1', log: [{ id: 'log-1' }] });
   });
 });

@@ -4,6 +4,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { assertDeviceVisible, deviceScope, templogScope } from '../common/scope';
 
+/** เพดาน alert ต่อเครื่อง เท่ากับ `findNotification` */
+export const WARD_ALERT_LIMIT = 99;
+
 @Injectable()
 export class MobileService {
   constructor(
@@ -36,18 +39,22 @@ export class MobileService {
 
   async findDeviceByWard(ward: string, user: JwtPayloadDto) {
     const scope = deviceScope(user);
-    return this.redis.getOrSet(`legacy-ward:${scope.key}:${ward}`, 10, () =>
-      this.prisma.devices.findMany({
+    return this.redis.getOrSet(`legacy-ward:${scope.key}:${ward}`, 10, async () => {
+      const devices = await this.prisma.devices.findMany({
         where: { AND: [{ ward }, scope.where ?? {}] },
-        select: {
-          id: true,
-          sn: true,
-          name: true,
-          ward: true,
-          hospital: true,
-          log: { where: { isAlert: true } },
-        },
-      }),
-    );
+        select: { id: true, sn: true, name: true, ward: true, hospital: true },
+      });
+      // ถามทีละเครื่อง: `take` ใน relation ไม่กลายเป็น LIMIT (ดู DeviceService.withLatestLog)
+      return Promise.all(
+        devices.map(async (device) => ({
+          ...device,
+          log: await this.prisma.tempLogs.findMany({
+            where: { mcuId: device.sn, isAlert: true },
+            orderBy: { createdAt: 'desc' },
+            take: WARD_ALERT_LIMIT,
+          }),
+        })),
+      );
+    });
   }
 }

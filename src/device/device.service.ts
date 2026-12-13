@@ -12,6 +12,19 @@ import { Prisma } from '../generated/prisma/client';
 import { assertDeviceVisible, deviceScope } from '../common/scope';
 import { OnlineDto } from './dto/online.dto';
 
+/**
+ * `token` คือความลับที่อุปกรณ์ใช้ส่ง log — ห้ามหลุดไปกับ response ของผู้ใช้
+ * ช่องทางเดียวที่คืนค่านี้คือ `getToken` (สำหรับติดตั้งเครื่อง)
+ */
+function withoutToken<T extends { token?: unknown }>(device: T): Omit<T, 'token'> {
+  const copy = { ...device };
+  delete copy.token;
+  return copy;
+}
+
+/** เพดาน log ของ `GET /device/:sn` */
+export const DEVICE_LOG_LIMIT = 1000;
+
 @Injectable()
 export class DeviceService {
   constructor(
@@ -41,7 +54,17 @@ export class DeviceService {
     deviceDto.updatedAt = now;
     const result = await this.prisma.devices.create({ data: deviceDto });
     await this.redis.delByPattern('device_legacy*');
-    return result;
+    return withoutToken(result);
+  }
+
+  async getToken(sn: string, user: JwtPayloadDto) {
+    await assertDeviceVisible(this.prisma, sn, user);
+    const device = await this.prisma.devices.findUnique({
+      where: { sn },
+      select: { sn: true, token: true },
+    });
+    if (!device) throw new NotFoundException('Device not found');
+    return device;
   }
 
   async findAll(
@@ -96,7 +119,6 @@ export class DeviceService {
           record: true,
           serial: true,
           online: true,
-          token: true,
         },
         orderBy: { seq: 'asc' },
       }),
@@ -130,7 +152,7 @@ export class DeviceService {
     await assertDeviceVisible(this.prisma, id, user);
     const cache = await this.redis.get(`device_legacy:one:${id}`);
     if (cache) return JSON.parse(cache);
-    const result = await this.prisma.devices.findUnique({
+    const device = await this.prisma.devices.findUnique({
       where: { sn: id },
       select: {
         id: true,
@@ -146,10 +168,16 @@ export class DeviceService {
         record: true,
         serial: true,
         online: true,
-        log: { where: { isAlert: false }, orderBy: { createdAt: 'desc' } },
       },
     });
-    if (!result) throw new NotFoundException('Device not found');
+    if (!device) throw new NotFoundException('Device not found');
+    // ถามแยกเพื่อให้เป็น LIMIT จริง (ดู withLatestLog)
+    const log = await this.prisma.tempLogs.findMany({
+      where: { mcuId: device.sn, isAlert: false },
+      orderBy: { createdAt: 'desc' },
+      take: DEVICE_LOG_LIMIT,
+    });
+    const result = { ...device, log };
     await this.redis.set(`device_legacy:one:${id}`, JSON.stringify(result), 15);
     return result;
   }
@@ -181,7 +209,7 @@ export class DeviceService {
     deviceDto.updatedAt = dateFormat(new Date());
     const device = await this.prisma.devices.update({ where: { sn }, data: deviceDto });
     await this.redis.delByPattern('device_legacy*');
-    return device;
+    return withoutToken(device);
   }
 
   async handleOnlineStatus(payload: OnlineDto) {
