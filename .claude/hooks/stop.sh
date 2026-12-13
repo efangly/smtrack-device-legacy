@@ -1,0 +1,1 @@
+say -v Karen "Construction complete"
