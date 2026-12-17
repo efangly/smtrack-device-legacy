@@ -4,6 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AppConfig } from '../../config/configuration';
 import { JwtPayloadDto } from '../dto';
+import { assertProductEnabled } from '../product-access';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
@@ -18,6 +19,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   /** รับเฉพาะ access token ของ auth v2 — ระบบ v1 ปิดใช้งานเมื่อเปิด v2 */
   async validate(payload: any): Promise<JwtPayloadDto> {
     if (payload.typ !== 'access') throw new UnauthorizedException();
+    assertProductEnabled(payload.products);
     return {
       id: payload.id,
       name: payload.name,
