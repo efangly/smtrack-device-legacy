@@ -1,12 +1,12 @@
 name: Build Device Service
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "hotfix/guest-scope" ]
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      IMAGE_NAME: siamatic/tms-backend:1.2.0-a
+      IMAGE_NAME: siamatic/tms-backend:1.2.0-b
     steps:
     - uses: actions/checkout@v4
     - name: Login to docker hub
