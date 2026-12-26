@@ -6,6 +6,7 @@ import { RedisService } from '../redis/redis.service';
 import { DevicePayloadDto } from '../common/dto';
 import { AppConfig } from '../config/configuration';
 import { CreateTemplogDto } from './dto/create-templog.dto';
+import { AlertPushService } from '../push/alert-push.service';
 
 /**
  * ตารางความจริงที่ยกมาจาก switch 8 เคสของโค้ดเดิมแบบคำต่อคำ
@@ -42,7 +43,10 @@ function makeService(overrides: {
     get: jest.fn().mockReturnValue(overrides.slackWebhook),
   } as unknown as ConfigService<AppConfig>;
 
-  return { service: new TemplogService(prisma, redis, config), prisma, redis };
+  const notify = jest.fn().mockReturnValue(new Promise(() => undefined));
+  const push = { notify } as unknown as AlertPushService;
+
+  return { service: new TemplogService(prisma, redis, config, push), prisma, redis, notify };
 }
 
 function dto(status: string): CreateTemplogDto {
@@ -111,6 +115,26 @@ describe('TemplogService.create — การแปลง status', () => {
   });
 });
 
+describe('TemplogService.create — push', () => {
+  it('ส่ง push เฉพาะแถว alert และไม่รอ broker', async () => {
+    const row = { id: 'log-1', isAlert: true };
+    const create = jest.fn().mockResolvedValue(row);
+    const { service, notify } = makeService({ create });
+
+    // notify ไม่เคย resolve: ถ้า create รอ เทสจะ timeout
+    await expect(service.create(dto('XXXXX100'), device)).resolves.toBe(row);
+    expect(notify).toHaveBeenCalledWith(row);
+  });
+
+  it('log ปกติไม่ push', async () => {
+    const create = jest.fn().mockResolvedValue({ id: 'log-1', isAlert: false });
+    const { service, notify } = makeService({ create });
+
+    await service.create(dto('XXXXX100'), device);
+    expect(notify).not.toHaveBeenCalled();
+  });
+});
+
 describe('TemplogService.create — rate limit', () => {
   it('เกิน 50 ครั้งใน 5 นาที ต้องตอบ 429 และไม่เขียน DB', async () => {
     const create = jest.fn();
@@ -146,7 +170,12 @@ describe('TemplogService — เพดานจำนวนแถว', () => {
     const redis = {
       getOrSet: jest.fn((_k: string, _t: number, factory: () => Promise<unknown>) => factory()),
     } as unknown as RedisService;
-    const service = new TemplogService(prisma, redis, {} as ConfigService<AppConfig>);
+    const service = new TemplogService(
+      prisma,
+      redis,
+      {} as ConfigService<AppConfig>,
+      {} as AlertPushService,
+    );
     return { service, findMany };
   }
 

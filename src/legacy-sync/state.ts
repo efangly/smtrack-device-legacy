@@ -18,6 +18,10 @@ export async function ensureState(target: Client): Promise<void> {
       detail text NOT NULL,
       "firstSeenAt" timestamptz NOT NULL DEFAULT now(),
       PRIMARY KEY (kind, key)
+    );
+    CREATE TABLE IF NOT EXISTS legacy_sync.pushed (
+      id text PRIMARY KEY,
+      "pushedAt" timestamptz NOT NULL DEFAULT now()
     );`);
 }
 
