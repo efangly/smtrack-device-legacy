@@ -13,13 +13,9 @@
 import { Client } from 'pg';
 import { assertDifferentDatabases, connect } from '../legacy-sync/db';
 import { syncDevices } from '../legacy-sync/devices';
-import { Publisher, pushAlerts } from '../legacy-sync/push';
 import { acquireLock, ensureState, heartbeatAge, setState } from '../legacy-sync/state';
 import { reconcileLogs, syncRecentLogs } from '../legacy-sync/templogs';
 import { verify } from '../legacy-sync/verify';
-import { AlertPublisher } from '../push/alert-publisher';
-import { errorText } from '../push/error-text';
-import { pushConfig } from '../push/push-config';
 
 function log(level: 'info' | 'error', msg: string, data: object = {}) {
   process.stdout.write(`${JSON.stringify({ time: new Date(), level, msg, ...data })}\n`);
@@ -46,31 +42,15 @@ async function health(target: Client): Promise<number> {
   return 1;
 }
 
-async function cycle(
-  source: Client,
-  target: Client,
-  full: boolean,
-  publisher: Publisher | null,
-): Promise<void> {
+async function cycle(source: Client, target: Client, full: boolean): Promise<void> {
   const devices = await syncDevices(source, target);
   let recent = await syncRecentLogs(source, target);
   // null = ยังไม่มี watermark (ยังโหลดครั้งแรกไม่ครบ) ต้องใช้รอบเต็ม
   const reconciled = full || !recent ? await reconcileLogs(source, target) : null;
   recent ??= await syncRecentLogs(source, target);
-  const pushed = publisher ? await push(target, publisher) : 0;
   await setState(target, 'heartbeat', 'ok');
-  if (reconciled || pushed || devices.inserted || devices.updated || devices.removed) {
-    log('info', 'synced', { devices, recent, reconciled, pushed });
-  }
-}
-
-/** push พลาดต้องไม่หยุดการ sync ข้อมูล — แถวที่ยังไม่ได้ส่งจะถูกลองใหม่รอบหน้า */
-async function push(target: Client, publisher: Publisher): Promise<number> {
-  try {
-    return await pushAlerts(target, publisher);
-  } catch (err) {
-    log('error', 'alert push failed', { error: errorText(err) });
-    return 0;
+  if (reconciled || devices.inserted || devices.updated || devices.removed) {
+    log('info', 'synced', { devices, recent, reconciled });
   }
 }
 
@@ -90,8 +70,6 @@ async function main(): Promise<number> {
 
   const sourceUrl = required('SOURCE_DATABASE_URL');
   assertDifferentDatabases(sourceUrl, targetUrl);
-  const config = pushConfig(process.env);
-  const publisher = config && new AlertPublisher(config);
   const source = await connect(sourceUrl, true);
   await ensureState(target);
 
@@ -104,7 +82,7 @@ async function main(): Promise<number> {
 
     await acquireLock(target);
     if (mode === '--once') {
-      await cycle(source, target, true, publisher);
+      await cycle(source, target, true);
       return 0;
     }
 
@@ -121,7 +99,7 @@ async function main(): Promise<number> {
     let lastFull = 0;
     while (!stopping) {
       const full = Date.now() - lastFull >= fullMs;
-      await cycle(source, target, full, publisher);
+      await cycle(source, target, full);
       if (full) lastFull = Date.now();
       if (stopping) break;
       await new Promise<void>((resolve) => {
@@ -134,7 +112,7 @@ async function main(): Promise<number> {
     }
     return 0;
   } finally {
-    await Promise.allSettled([source.end(), target.end(), publisher?.close()]);
+    await Promise.allSettled([source.end(), target.end()]);
   }
 }
 

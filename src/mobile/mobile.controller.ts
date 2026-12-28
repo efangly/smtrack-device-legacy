@@ -16,17 +16,6 @@ export class MobileController {
     return this.mobileService.findNotification(device, req.user);
   }
 
-  // ต้องประกาศก่อน `:ward` ไม่งั้น "notifications" จะถูกอ่านเป็นรหัสวอร์ด
-  @Get('notifications')
-  async findAllNotification(
-    @Query('device') device: string,
-    @Query('page') page: string,
-    @Query('perpage') perpage: string,
-    @Request() req: { user: JwtPayloadDto },
-  ) {
-    return this.mobileService.findAllNotification(device, page, perpage, req.user);
-  }
-
   @Get(':ward')
   async findOne(@Param('ward') ward: string, @Request() req: { user: JwtPayloadDto }) {
     return this.mobileService.findDeviceByWard(ward, req.user);

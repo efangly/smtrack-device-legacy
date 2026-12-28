@@ -9,7 +9,6 @@ import { Prisma } from '../generated/prisma/client';
 import { RedisService } from '../redis/redis.service';
 import { AppConfig } from '../config/configuration';
 import { assertDeviceVisible, templogScope } from '../common/scope';
-import { AlertPushService } from '../push/alert-push.service';
 
 /** เกินจำนวนนี้ใน 5 นาที = ปฏิเสธ request (อุปกรณ์ตระกูล TMS ได้รับการยกเว้น) */
 const RATE_LIMIT_PER_WINDOW = 50;
@@ -22,7 +21,6 @@ export class TemplogService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly config: ConfigService<AppConfig>,
-    private readonly alertPush: AlertPushService,
   ) {}
 
   /**
@@ -54,9 +52,6 @@ export class TemplogService {
         updatedAt: now,
       },
     });
-
-    // ไม่ await: broker ช้าหรือล่มต้องไม่ทำให้กล่องรอ
-    if (templog.isAlert) void this.alertPush.notify(templog);
 
     await this.redis.delByPattern('templog*');
     return templog;

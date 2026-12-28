@@ -21,15 +21,6 @@
 3. `SOURCE_DATABASE_URL` ใช้ user read-only
 4. `JWT_SECRET`, `DEVICE_SECRET` ต้องตรงกับระบบเก่า
 
-## Push alert ไปแอปใหม่
-ตั้ง `NOTIFICATION_PUSH_ENABLED=true` และ `NOTIFICATION_RABBITMQ_URL` (broker เดียวกับ `fcm-service`)
-ให้ตัว sync ค่าเริ่มคือปิด
-
-- ส่งแถว `isAlert` ที่อายุไม่เกิน 15 นาที เข้า `fcm_notification_queue` ครั้งเดียว (จดไว้ที่ `legacy_sync.pushed`)
-- เปิดครั้งแรก alert ของ 15 นาทีล่าสุดจะถูกส่งทันที
-- broker ล่ม: log `alert push failed` แล้ว sync ต่อ ค้างเกิน 15 นาทีจะไม่ส่งย้อนหลัง
-- หลัง cutover API เป็นคนส่ง ต้องตั้ง env ชุดเดียวกันให้ API
-
 ## คำสั่ง
 CLI ไม่โหลด `.env` เอง (กันรันใส่ DB จริงโดยไม่ตั้งใจ)
 ```bash
