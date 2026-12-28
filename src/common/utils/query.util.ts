@@ -4,14 +4,14 @@ export const LOG_ROW_LIMIT = 1000;
 export const MAX_PER_PAGE = 100;
 
 /** ค่าที่ไม่ใช่จำนวนเต็มบวกใช้ค่าเริ่มต้น และ `perpage` ไม่เกิน `MAX_PER_PAGE` */
-export function parsePagination(page?: string, perpage?: string) {
+export function parsePagination(page?: string, perpage?: string, defaultPerPage = 10) {
   const positive = (value: string | undefined, fallback: number) => {
     const n = Number.parseInt(value ?? '', 10);
     return n > 0 ? n : fallback;
   };
   return {
     page: positive(page, 1),
-    perpage: Math.min(positive(perpage, 10), MAX_PER_PAGE),
+    perpage: Math.min(positive(perpage, defaultPerPage), MAX_PER_PAGE),
   };
 }
 
