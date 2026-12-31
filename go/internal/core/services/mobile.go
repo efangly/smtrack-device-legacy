@@ -93,15 +93,13 @@ func (s *MobileService) Ward(ctx context.Context, actor domain.Actor, ward strin
 			return nil, err
 		}
 		out := make([]domain.WardDevice, len(devices))
-		for i, device := range devices {
-			one := recent
+		err = perDevice(ctx, len(devices), func(ctx context.Context, i int) error {
+			device, one := devices[i], recent
 			one.SN = device.SN
 			log, err := s.Logs.Find(ctx, one, WardAlertLimit, 0)
-			if err != nil {
-				return nil, err
-			}
 			out[i] = domain.WardDevice{Device: device, NotificationCount: counts[device.SN], Log: log}
-		}
-		return out, nil
+			return err
+		})
+		return out, err
 	})
 }

@@ -99,13 +99,15 @@ func (s *DeviceService) List(ctx context.Context, actor domain.Actor, search, wa
 		return DevicePage{}, err
 	}
 	result = DevicePage{Total: total, Devices: make([]domain.DeviceWithLog, len(devices))}
-	for i, device := range devices {
+	err = perDevice(ctx, len(devices), func(ctx context.Context, i int) error {
+		device := devices[i]
 		log, err := s.Logs.Find(ctx, ports.LogFilter{SN: device.SN, Alert: ptr(false)}, 1, 0)
-		if err != nil {
-			return DevicePage{}, err
-		}
 		device.Token = ""
 		result.Devices[i] = domain.DeviceWithLog{Device: device, Log: log}
+		return err
+	})
+	if err != nil {
+		return DevicePage{}, err
 	}
 	if len(devices) > 0 && search == "" {
 		s.Cache.Set(ctx, key, result, 10*time.Second)

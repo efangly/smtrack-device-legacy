@@ -5,6 +5,8 @@ import (
 	"context"
 	"time"
 
+	"golang.org/x/sync/errgroup"
+
 	"github.com/efangly/smtrack-legacy-backend/internal/core/domain"
 	"github.com/efangly/smtrack-legacy-backend/internal/core/ports"
 )
@@ -45,3 +47,15 @@ func assertVisible(ctx context.Context, devices ports.DeviceRepository, sn strin
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// perDevice runs one query per device, several at a time: one after another,
+// the round trips to the database add up over a page. The limit leaves part of
+// the pool to other requests.
+func perDevice(ctx context.Context, n int, do func(context.Context, int) error) error {
+	g, ctx := errgroup.WithContext(ctx)
+	g.SetLimit(8)
+	for i := range n {
+		g.Go(func() error { return do(ctx, i) })
+	}
+	return g.Wait()
+}
