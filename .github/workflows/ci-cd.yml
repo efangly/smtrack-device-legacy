@@ -50,8 +50,38 @@ jobs:
       - run: npm test -- --ci
       - run: npm run build
 
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: vet, format, unit test
+        working-directory: go
+        run: |
+          go vet ./...
+          test -z "$(gofmt -l .)"
+          go test ./...
+          go build -o bin/ ./cmd/...
+      - run: npm ci
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+      - run: npm run build
+      - name: contract test (NestJS)
+        run: test/blackbox/run.sh
+      - name: contract test (Go)
+        run: SERVER_CMD="$PWD/go/bin/server" test/blackbox/run.sh
+
   image:
-    needs: test
+    needs: [test, go]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -66,11 +96,10 @@ jobs:
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      - name: Build & push release (API)
+      - name: Build & push (server, migrate, archive-job)
         uses: docker/build-push-action@v6
         with:
-          context: .
-          target: release
+          context: go
           push: true
           tags: |
             ${{ env.IMAGE_REPO }}:${{ steps.meta.outputs.tag }}
@@ -80,17 +109,6 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      # target build (มี prisma CLI) — ใช้ layer จาก cache ของรอบข้างบน
-      - name: Build & push migrate
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          target: build
-          push: true
-          tags: |
-            ${{ env.IMAGE_REPO }}-migrate:${{ steps.meta.outputs.tag }}
-            ${{ env.IMAGE_REPO }}-migrate:test
-          cache-from: type=gha
 
   deploy:
     needs: image
@@ -112,7 +130,7 @@ jobs:
           : "${IMAGE_REPO:?}" "${TAG:?}"
           kustomize edit set image \
             "smtrack-legacy-backend=${IMAGE_REPO}:${TAG}"
-          # migrate-job.yaml is applied by hand and is not in the kustomization.
+          # migrate-job.yaml and archive.yaml are applied by hand and are not in the kustomization.
           # ชื่อ image ที่ render ออกมาต้องครบ ไม่อย่างนั้นห้าม commit
           rendered="$(kustomize build .)"
           grep -qF "image: ${IMAGE_REPO}:${TAG}" <<<"$rendered"
@@ -133,7 +151,7 @@ jobs:
           exit 1
 
   notify:
-    needs: [test, image, deploy]
+    needs: [test, go, image, deploy]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -143,6 +161,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEST: ${{ needs.test.result }}
+          GO: ${{ needs.go.result }}
           IMAGE: ${{ needs.image.result }}
           DEPLOY: ${{ needs.deploy.result }}
           IMAGE_TAG: ${{ needs.image.outputs.tag }}
@@ -159,9 +178,9 @@ jobs:
           icon() { case "$1" in success) echo "✅";; failure) echo "❌";; cancelled) echo "🚫";; *) echo "⏭️";; esac; }
           esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
 
-          if [[ "$TEST" == failure || "$IMAGE" == failure || "$DEPLOY" == failure ]]; then
+          if [[ "$TEST" == failure || "$GO" == failure || "$IMAGE" == failure || "$DEPLOY" == failure ]]; then
             title="❌ <b>Build failed</b>"
-          elif [[ "$TEST" == cancelled || "$IMAGE" == cancelled || "$DEPLOY" == cancelled ]]; then
+          elif [[ "$TEST" == cancelled || "$GO" == cancelled || "$IMAGE" == cancelled || "$DEPLOY" == cancelled ]]; then
             title="🚫 <b>Build cancelled</b>"
           else
             title="✅ <b>Build succeeded</b>"
@@ -173,7 +192,7 @@ jobs:
           <b>Commit:</b> <code>${GITHUB_SHA::7}</code> $(echo "$COMMIT_MSG" | head -n1 | cut -c1-200 | esc)
           <b>By:</b> $(echo "$GITHUB_ACTOR" | esc)
 
-          $(icon "$TEST") test   $(icon "$IMAGE") image   $(icon "$DEPLOY") deploy"
+          $(icon "$TEST") test   $(icon "$GO") go   $(icon "$IMAGE") image   $(icon "$DEPLOY") deploy"
           if [[ "$IMAGE" == success ]]; then
             msg="${msg}
           <b>Image:</b> <code>$(echo "${IMAGE_REPO}:${IMAGE_TAG}" | esc)</code>"

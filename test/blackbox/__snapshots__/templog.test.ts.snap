@@ -1,0 +1,682 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`alerts stores the alert and publishes fcm-push 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": "2026-01-01",
+      "door": false,
+      "id": "<uuid>",
+      "internet": true,
+      "isAlert": true,
+      "mcuId": "SN-A",
+      "message": " Too hot ",
+      "plugin": true,
+      "probe": "P1",
+      "realValue": 4,
+      "tempValue": 4.5,
+      "time": null,
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`alerts stores the alert and publishes fcm-push 2`] = `
+[
+  {
+    "data": {
+      "data": {
+        "notificationId": "<uuid>",
+        "probe": "P1",
+        "product": "legacy",
+        "serial": "SN-A",
+      },
+      "departmentId": "W1",
+      "deviceName": "Fridge A",
+      "notification": {
+        "body": "Too hot",
+        "title": "Too hot",
+      },
+      "serial": "SN-A",
+      "tenantId": "H1",
+    },
+    "pattern": "fcm-push",
+  },
+  {
+    "data": {
+      "data": {
+        "notificationId": "<uuid>",
+        "probe": "P2",
+        "product": "legacy",
+        "serial": "SN-B",
+      },
+      "departmentId": "W2",
+      "deviceName": "Fridge B",
+      "notification": {
+        "body": "แจ้งเตือนจากอุปกรณ์",
+        "title": "แจ้งเตือนจากอุปกรณ์",
+      },
+      "serial": "SN-B",
+      "tenantId": "H1",
+    },
+    "pattern": "fcm-push",
+  },
+]
+`;
+
+exports[`device ingest accepts a urlencoded body 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": null,
+      "door": false,
+      "id": "<uuid>",
+      "internet": true,
+      "isAlert": false,
+      "mcuId": "SN-A",
+      "message": null,
+      "plugin": true,
+      "probe": "P1",
+      "realValue": 0,
+      "tempValue": 0,
+      "time": null,
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`device ingest bad status 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "SN-A Invalid status format",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`device ingest date rejected 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "createdAt must be a Date instance",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`device ingest empty body 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "mcuId must be shorter than or equal to 100 characters",
+      "mcuId must be a string",
+      "mcuId should not be empty",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`device ingest limits a device to 50 requests per window and tells Slack once 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "SN-B: Too many requests",
+    "success": false,
+  },
+  "status": 429,
+}
+`;
+
+exports[`device ingest limits a device to 50 requests per window and tells Slack once 2`] = `
+{
+  "text": "SN-B: Too many requests
+HospitalID: H1",
+}
+`;
+
+exports[`device ingest no status 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "SN-A Invalid status format",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`device ingest only mcuId and status 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": null,
+      "door": false,
+      "id": "<uuid>",
+      "internet": true,
+      "isAlert": false,
+      "mcuId": "SN-A",
+      "message": null,
+      "plugin": true,
+      "probe": "P1",
+      "realValue": 0,
+      "tempValue": 0,
+      "time": null,
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`device ingest rejects a device that is not registered 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2003: Foreign key constraint failed",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`device ingest status 000 1`] = `
+{
+  "door": true,
+  "internet": false,
+  "plugin": true,
+}
+`;
+
+exports[`device ingest status 001 1`] = `
+{
+  "door": true,
+  "internet": false,
+  "plugin": false,
+}
+`;
+
+exports[`device ingest status 010 1`] = `
+{
+  "door": false,
+  "internet": false,
+  "plugin": true,
+}
+`;
+
+exports[`device ingest status 011 1`] = `
+{
+  "door": false,
+  "internet": false,
+  "plugin": false,
+}
+`;
+
+exports[`device ingest status 100 1`] = `
+{
+  "door": true,
+  "internet": true,
+  "plugin": true,
+}
+`;
+
+exports[`device ingest status 101 1`] = `
+{
+  "door": true,
+  "internet": true,
+  "plugin": false,
+}
+`;
+
+exports[`device ingest status 110 1`] = `
+{
+  "door": false,
+  "internet": true,
+  "plugin": true,
+}
+`;
+
+exports[`device ingest status 111 1`] = `
+{
+  "door": false,
+  "internet": true,
+  "plugin": false,
+}
+`;
+
+exports[`device ingest stores a log with flags decoded from status 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": "2026-01-01",
+      "door": false,
+      "id": "<uuid>",
+      "internet": true,
+      "isAlert": false,
+      "mcuId": "SN-A",
+      "message": null,
+      "plugin": true,
+      "probe": "P1",
+      "realValue": 4,
+      "tempValue": 4.5,
+      "time": "10:00:00",
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`device ingest wrong types 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Internal server error",
+    "success": false,
+  },
+  "status": 500,
+}
+`;
+
+exports[`reading and editing /templog/SN-A 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "date": "2026-01-01",
+        "door": false,
+        "id": "l2",
+        "internet": true,
+        "isAlert": true,
+        "mcuId": "SN-A",
+        "message": null,
+        "plugin": true,
+        "probe": "1",
+        "realValue": 5,
+        "tempValue": 5,
+        "time": "00:00:00",
+        "updatedAt": "<time>",
+      },
+      {
+        "createdAt": "<time>",
+        "date": "2026-01-01",
+        "door": true,
+        "id": "l1",
+        "internet": true,
+        "isAlert": false,
+        "mcuId": "SN-A",
+        "message": null,
+        "plugin": false,
+        "probe": "1",
+        "realValue": 5,
+        "tempValue": 5,
+        "time": "00:00:00",
+        "updatedAt": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing /templog/alert/notification?page=2&perpage=1 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-B",
+        },
+        "mcuId": "SN-B",
+        "message": null,
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 1,
+      "plug": 1,
+      "temp": 3,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing /templog/dashboard/count?ward=W2 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": null,
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing /templog/history/notification?filter=2026-02-30 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "filter must be YYYY-MM-DD",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`reading and editing /templog/history/notification?filter=2026-03-05 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": null,
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing /templog/history/notification?filter=2026-03-06 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing /templog/history/notification?filter=nope 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "filter must be YYYY-MM-DD",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`reading and editing /templog/missing 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing deletes 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": "2026-01-01",
+      "door": true,
+      "id": "l1",
+      "internet": true,
+      "isAlert": false,
+      "mcuId": "SN-A",
+      "message": null,
+      "plugin": false,
+      "probe": "1",
+      "realValue": 5,
+      "tempValue": 5,
+      "time": "00:00:00",
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing deletes 2`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2025: The requested resource was not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`reading and editing update: createdAt 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "createdAt must be a Date instance",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`reading and editing update: fields 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": "2026-01-01",
+      "door": true,
+      "id": "l1",
+      "internet": true,
+      "isAlert": false,
+      "mcuId": "SN-B",
+      "message": "edited",
+      "plugin": false,
+      "probe": "1",
+      "realValue": 5,
+      "tempValue": 1,
+      "time": "00:00:00",
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing update: missing log 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2025: The requested resource was not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`reading and editing update: new id 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": "2026-01-01",
+      "door": true,
+      "id": "l1-renamed",
+      "internet": true,
+      "isAlert": false,
+      "mcuId": "SN-A",
+      "message": null,
+      "plugin": false,
+      "probe": "1",
+      "realValue": 5,
+      "tempValue": 5,
+      "time": "00:00:00",
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing update: null message 1`] = `
+{
+  "body": {
+    "data": {
+      "createdAt": "<time>",
+      "date": "2026-01-01",
+      "door": true,
+      "id": "l1",
+      "internet": true,
+      "isAlert": false,
+      "mcuId": "SN-A",
+      "message": null,
+      "plugin": false,
+      "probe": "1",
+      "realValue": 5,
+      "tempValue": 5,
+      "time": "00:00:00",
+      "updatedAt": "<time>",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`reading and editing update: null temp 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Internal server error",
+    "success": false,
+  },
+  "status": 500,
+}
+`;
+
+exports[`reading and editing update: numeric mcuId 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Internal server error",
+    "success": false,
+  },
+  "status": 500,
+}
+`;
+
+exports[`reading and editing update: status is not a column 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Internal server error",
+    "success": false,
+  },
+  "status": 500,
+}
+`;
+
+exports[`reading and editing update: unknown device 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2003: Foreign key constraint failed",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`reading and editing update: wrong type 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "tempValue must be a number conforming to the specified constraints",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;

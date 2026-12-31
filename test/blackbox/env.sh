@@ -1,0 +1,23 @@
+# env ของ server ใต้ทดสอบ ระบุครบทุกตัว เพื่อไม่ให้ค่าจาก .env ของจริงถูกโหลดมาใช้
+export PORT=18080
+export NODE_ENV=production
+export TZ=Asia/Bangkok
+export LOG_LEVEL=warn
+export CORS_ORIGIN=
+export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:15499/smtrack_legacy
+export REDIS_URL=redis://127.0.0.1:16399
+export RABBITMQ_URL=amqp://guest:guest@127.0.0.1:15699
+export RABBITMQ_DEVICE_QUEUE=tms_queue
+export NOTIFICATION_PUSH_ENABLED=true
+export NOTIFICATION_RABBITMQ_URL=amqp://guest:guest@127.0.0.1:15699
+export RABBITMQ_FCM_QUEUE=fcm_notification_queue
+export JWT_SECRET=blackbox-jwt-secret
+export DEVICE_SECRET=blackbox-device-secret
+export SLACK_WEBHOOK=http://127.0.0.1:18099/slack
+export ARCHIVE_RETENTION_DAYS=60
+export ARCHIVE_S3_ENDPOINT=http://127.0.0.1:19199
+export ARCHIVE_S3_ACCESS_KEY=minioadmin
+export ARCHIVE_S3_SECRET_KEY=minioadmin
+export ARCHIVE_S3_BUCKET=smtrack-legacy-archive
+export ARCHIVE_S3_FORCE_PATH_STYLE=true
+export ARCHIVE_S3_REGION=us-east-1

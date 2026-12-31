@@ -1,0 +1,1295 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`read /DEVICE/SN-A/ 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "hospital": "H1",
+      "hospitalName": "Hospital H1",
+      "id": "id-SN-A",
+      "log": [
+        {
+          "createdAt": "<time>",
+          "date": "2026-01-01",
+          "door": false,
+          "id": "n2",
+          "internet": true,
+          "isAlert": false,
+          "mcuId": "SN-A",
+          "message": null,
+          "plugin": false,
+          "probe": "1",
+          "realValue": 6.5,
+          "tempValue": 6.5,
+          "time": "00:00:00",
+          "updatedAt": "<time>",
+        },
+        {
+          "createdAt": "<time>",
+          "date": "2026-01-01",
+          "door": false,
+          "id": "n1",
+          "internet": true,
+          "isAlert": false,
+          "mcuId": "SN-A",
+          "message": null,
+          "plugin": false,
+          "probe": "1",
+          "realValue": 4,
+          "tempValue": 4,
+          "time": "00:00:00",
+          "updatedAt": "<time>",
+        },
+      ],
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge A",
+      "online": null,
+      "record": 0,
+      "serial": "SN-A",
+      "sn": "SN-A",
+      "ward": "W1",
+      "wardName": "Ward W1",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device/SN-A 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "hospital": "H1",
+      "hospitalName": "Hospital H1",
+      "id": "id-SN-A",
+      "log": [
+        {
+          "createdAt": "<time>",
+          "date": "2026-01-01",
+          "door": false,
+          "id": "n2",
+          "internet": true,
+          "isAlert": false,
+          "mcuId": "SN-A",
+          "message": null,
+          "plugin": false,
+          "probe": "1",
+          "realValue": 6.5,
+          "tempValue": 6.5,
+          "time": "00:00:00",
+          "updatedAt": "<time>",
+        },
+        {
+          "createdAt": "<time>",
+          "date": "2026-01-01",
+          "door": false,
+          "id": "n1",
+          "internet": true,
+          "isAlert": false,
+          "mcuId": "SN-A",
+          "message": null,
+          "plugin": false,
+          "probe": "1",
+          "realValue": 4,
+          "tempValue": 4,
+          "time": "00:00:00",
+          "updatedAt": "<time>",
+        },
+      ],
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge A",
+      "online": null,
+      "record": 0,
+      "serial": "SN-A",
+      "sn": "SN-A",
+      "ward": "W1",
+      "wardName": "Ward W1",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device/SN-A/token 1`] = `
+{
+  "body": {
+    "data": {
+      "sn": "SN-A",
+      "token": "token-SN-A",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device/SN-B 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "hospital": "H1",
+      "hospitalName": "Hospital H1",
+      "id": "id-SN-B",
+      "log": [],
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge B",
+      "online": null,
+      "record": 0,
+      "serial": "SN-B",
+      "sn": "SN-B",
+      "ward": "W2",
+      "wardName": "Ward W2",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device/devices 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`read /device/missing 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`read /device/missing/token 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`read /device?filter=%25 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [
+            {
+              "createdAt": "<time>",
+              "date": "2026-01-01",
+              "door": false,
+              "id": "n2",
+              "internet": true,
+              "isAlert": false,
+              "mcuId": "SN-A",
+              "message": null,
+              "plugin": false,
+              "probe": "1",
+              "realValue": 6.5,
+              "tempValue": 6.5,
+              "time": "00:00:00",
+              "updatedAt": "<time>",
+            },
+          ],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "HID-DEVELOPMENT",
+          "hospitalName": "Hospital HID-DEVELOPMENT",
+          "id": "id-SN-DEV",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Dev fridge",
+          "online": null,
+          "record": 0,
+          "serial": "SN-DEV",
+          "sn": "SN-DEV",
+          "ward": "W9",
+          "wardName": "Ward W9",
+        },
+      ],
+      "total": 5,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?filter=C_1 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+      ],
+      "total": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?filter=Fridge 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [
+            {
+              "createdAt": "<time>",
+              "date": "2026-01-01",
+              "door": false,
+              "id": "n2",
+              "internet": true,
+              "isAlert": false,
+              "mcuId": "SN-A",
+              "message": null,
+              "plugin": false,
+              "probe": "1",
+              "realValue": 6.5,
+              "tempValue": 6.5,
+              "time": "00:00:00",
+              "updatedAt": "<time>",
+            },
+          ],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+      ],
+      "total": 3,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?filter=Fridge&filter=x 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [],
+      "total": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?filter=fridge 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "HID-DEVELOPMENT",
+          "hospitalName": "Hospital HID-DEVELOPMENT",
+          "id": "id-SN-DEV",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Dev fridge",
+          "online": null,
+          "record": 0,
+          "serial": "SN-DEV",
+          "sn": "SN-DEV",
+          "ward": "W9",
+          "wardName": "Ward W9",
+        },
+      ],
+      "total": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?page=1&page=2&perpage=1 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [
+            {
+              "createdAt": "<time>",
+              "date": "2026-01-01",
+              "door": false,
+              "id": "n2",
+              "internet": true,
+              "isAlert": false,
+              "mcuId": "SN-A",
+              "message": null,
+              "plugin": false,
+              "probe": "1",
+              "realValue": 6.5,
+              "tempValue": 6.5,
+              "time": "00:00:00",
+              "updatedAt": "<time>",
+            },
+          ],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+      ],
+      "total": 5,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?page=2&perpage=2 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+      ],
+      "total": 5,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?page=abc&perpage=-1 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [
+            {
+              "createdAt": "<time>",
+              "date": "2026-01-01",
+              "door": false,
+              "id": "n2",
+              "internet": true,
+              "isAlert": false,
+              "mcuId": "SN-A",
+              "message": null,
+              "plugin": false,
+              "probe": "1",
+              "realValue": 6.5,
+              "tempValue": 6.5,
+              "time": "00:00:00",
+              "updatedAt": "<time>",
+            },
+          ],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "HID-DEVELOPMENT",
+          "hospitalName": "Hospital HID-DEVELOPMENT",
+          "id": "id-SN-DEV",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Dev fridge",
+          "online": null,
+          "record": 0,
+          "serial": "SN-DEV",
+          "sn": "SN-DEV",
+          "ward": "W9",
+          "wardName": "Ward W9",
+        },
+      ],
+      "total": 5,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?perpage=100000 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [
+            {
+              "createdAt": "<time>",
+              "date": "2026-01-01",
+              "door": false,
+              "id": "n2",
+              "internet": true,
+              "isAlert": false,
+              "mcuId": "SN-A",
+              "message": null,
+              "plugin": false,
+              "probe": "1",
+              "realValue": 6.5,
+              "tempValue": 6.5,
+              "time": "00:00:00",
+              "updatedAt": "<time>",
+            },
+          ],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "HID-DEVELOPMENT",
+          "hospitalName": "Hospital HID-DEVELOPMENT",
+          "id": "id-SN-DEV",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Dev fridge",
+          "online": null,
+          "record": 0,
+          "serial": "SN-DEV",
+          "sn": "SN-DEV",
+          "ward": "W9",
+          "wardName": "Ward W9",
+        },
+      ],
+      "total": 5,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?ward=H2 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+      ],
+      "total": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?ward=W1 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [
+            {
+              "createdAt": "<time>",
+              "date": "2026-01-01",
+              "door": false,
+              "id": "n2",
+              "internet": true,
+              "isAlert": false,
+              "mcuId": "SN-A",
+              "message": null,
+              "plugin": false,
+              "probe": "1",
+              "realValue": 6.5,
+              "tempValue": 6.5,
+              "time": "00:00:00",
+              "updatedAt": "<time>",
+            },
+          ],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+      ],
+      "total": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`read /device?ward=W1&ward=W2 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [],
+      "total": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`write create: array body 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "ward must be shorter than or equal to 100 characters",
+      "ward must be a string",
+      "ward should not be empty",
+      "hospital must be shorter than or equal to 100 characters",
+      "hospital must be a string",
+      "hospital should not be empty",
+      "sn must be shorter than or equal to 100 characters",
+      "sn must be a string",
+      "sn should not be empty",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write create: client id 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "createdAt": "<time>",
+      "hospital": "H1",
+      "hospitalName": null,
+      "id": "mine",
+      "maxTemp": 8.5,
+      "minTemp": 0,
+      "name": "New",
+      "online": null,
+      "record": 0,
+      "seq": 7,
+      "serial": "SN-NEW",
+      "sn": "SN-NEW",
+      "updatedAt": "<time>",
+      "ward": "W1",
+      "wardName": null,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`write create: dates rejected 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "createdAt must be a Date instance",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write create: duplicate 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device already exists",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write create: duplicate id 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2002: The value for field 'undefined' already exists",
+    "success": false,
+  },
+  "status": 409,
+}
+`;
+
+exports[`write create: empty body 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "ward must be shorter than or equal to 100 characters",
+      "ward must be a string",
+      "ward should not be empty",
+      "hospital must be shorter than or equal to 100 characters",
+      "hospital must be a string",
+      "hospital should not be empty",
+      "sn must be shorter than or equal to 100 characters",
+      "sn must be a string",
+      "sn should not be empty",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write create: fractional record 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "createdAt": "<time>",
+      "hospital": "H1",
+      "hospitalName": null,
+      "id": "<uuid>",
+      "maxTemp": 8.5,
+      "minTemp": 0,
+      "name": "New",
+      "online": null,
+      "record": 1,
+      "seq": 7,
+      "serial": "SN-NEW",
+      "sn": "SN-NEW",
+      "updatedAt": "<time>",
+      "ward": "W1",
+      "wardName": null,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`write create: null name on update is not sent 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "createdAt": "<time>",
+      "hospital": "H1",
+      "hospitalName": null,
+      "id": "<uuid>",
+      "maxTemp": 8.5,
+      "minTemp": 0,
+      "name": "New",
+      "online": null,
+      "record": 0,
+      "seq": 7,
+      "serial": "SN-NEW",
+      "sn": "SN-NEW",
+      "updatedAt": "<time>",
+      "ward": "W1",
+      "wardName": null,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`write create: null optionals 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Internal server error",
+    "success": false,
+  },
+  "status": 500,
+}
+`;
+
+exports[`write create: without name 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Internal server error",
+    "success": false,
+  },
+  "status": 500,
+}
+`;
+
+exports[`write create: wrong types 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "ward should not be empty",
+      "hospital must be shorter than or equal to 100 characters",
+      "sn must be shorter than or equal to 100 characters",
+      "sn must be a string",
+      "maxTemp must be a number conforming to the specified constraints",
+      "online must be a boolean value",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write creates a device with the next seq and a device token 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "createdAt": "<time>",
+      "hospital": "H1",
+      "hospitalName": null,
+      "id": "<uuid>",
+      "maxTemp": 8.5,
+      "minTemp": 0,
+      "name": "New",
+      "online": null,
+      "record": 0,
+      "seq": 7,
+      "serial": "SN-NEW",
+      "sn": "SN-NEW",
+      "updatedAt": "<time>",
+      "ward": "W1",
+      "wardName": null,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`write delete SN-A fails 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2003: Foreign key constraint failed",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write delete missing fails 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2025: The requested resource was not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`write deletes a device without logs 1`] = `
+{
+  "body": {
+    "data": "Device deleted successfully",
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`write update: empty ward 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "ward should not be empty",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write update: missing device 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "P2025: The requested resource was not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`write update: nothing 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "createdAt": "<time>",
+      "hospital": "H1",
+      "hospitalName": "Hospital H1",
+      "id": "id-SN-A",
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge A",
+      "online": null,
+      "record": 0,
+      "seq": 1,
+      "serial": "SN-A",
+      "sn": "SN-A",
+      "updatedAt": "<time>",
+      "ward": "W1",
+      "wardName": "Ward W1",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`write update: null nullable 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "createdAt": "<time>",
+      "hospital": "H1",
+      "hospitalName": "Hospital H1",
+      "id": "id-SN-A",
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge A",
+      "online": null,
+      "record": 0,
+      "seq": 1,
+      "serial": "SN-A",
+      "sn": "SN-A",
+      "updatedAt": "<time>",
+      "ward": "W1",
+      "wardName": null,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`write update: null required 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Internal server error",
+    "success": false,
+  },
+  "status": 500,
+}
+`;
+
+exports[`write update: updatedAt rejected 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "updatedAt must be a Date instance",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write update: wrong type 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "maxTemp must be a number conforming to the specified constraints",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`write updates, ignores identity fields and clears the cache 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "createdAt": "<time>",
+      "hospital": "H1",
+      "hospitalName": "Hospital H1",
+      "id": "id-SN-A",
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Renamed",
+      "online": true,
+      "record": 0,
+      "seq": 1,
+      "serial": "SN-A",
+      "sn": "SN-A",
+      "updatedAt": "<time>",
+      "ward": "W1",
+      "wardName": "Ward W1",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
