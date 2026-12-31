@@ -42,10 +42,27 @@ go build -o bin/ ./cmd/...    # server, migrate, archive-job
 
 1. contract test ผ่าน ([../test/blackbox](../test/blackbox/README.md))
 2. ตรวจ retention policy ของ DB จริง `migrate` ไม่แตะ policy ที่ลงไว้แล้ว
-3. ตรวจ gitops ว่ามี CronJob หรือ job ที่เรียก `node dist/...` (ยกเว้น sync):
-   `legacy-archive-monthly.js <mode>` → `archive-job <mode>`, `prisma migrate deploy` → `migrate`
+3. แก้ manifest ใน gitops `smtrack-legacy-v2/` ตามตารางข้างล่าง
 4. `docker build --platform linux/amd64 -t siamatic/tms-backend:<tag> go/` แล้ว push และ `kubectl set image`
 5. ล้าง cache เฉพาะ prefix `device_legacy*`, `templog*`, `mobile-templog*`, `legacy-ward*` (**ห้าม FLUSHALL**)
    รูปแบบค่าใน cache ของสองระบบต่างกัน ต้องล้างทั้งตอนสลับและตอน rollback
+
+## สิ่งที่ต้องแก้ใน gitops ตอนสลับ
+
+| ไฟล์ | ตอนนี้ | เปลี่ยนเป็น |
+|---|---|---|
+| `archive.yaml` (CronJob export) | `["node", "dist/cli/legacy-archive-monthly.js", "--previous-month"]` | `["archive-job", "--previous-month"]` และ image ของ Go |
+| `archive.yaml` (CronJob check) | `["node", "dist/cli/legacy-archive-monthly.js", "--check"]` | `["archive-job", "--check"]` และ image ของ Go |
+| `migrate-job.yaml` | image `tms-backend-migrate`, `["npx", "prisma", "migrate", "deploy"]` | image ของ Go, `["migrate"]` |
+| `deploy.yaml` | env `NODE_OPTIONS` | ลบ |
+| `kustomization.yaml` | tag ของ image Node | tag ของ image Go |
+| `sync.yaml` | image Node ของ sync | **ไม่แก้** |
+
+ที่เหลือของ `deploy.yaml` ใช้ได้เลย: ลอง image ของ Go ด้วย `runAsUser: 1000`, `readOnlyRootFilesystem`,
+`drop: ALL` และ memory 768Mi แล้ว ทั้ง `server`, `migrate` และ `archive-job`
+
+CI ของ repo นี้ยัง build image ของ Node และเขียน tag ลง `kustomization.yaml` ทุกครั้งที่ push `main`
+ต้องเปลี่ยน job `image` ให้ build จาก `go/` พร้อมกับการสลับ ไม่อย่างนั้น tag จะถูกเขียนกลับเป็น Node
+ส่วน image ของ sync ยัง build เองจาก Dockerfile ของ Node
 
 Rollback ก่อน cutover: set image กลับเป็น NestJS แล้วล้าง cache ข้อ 5 (DB เดียวกัน schema ไม่เปลี่ยน)

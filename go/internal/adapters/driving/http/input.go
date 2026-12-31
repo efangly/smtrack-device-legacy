@@ -36,11 +36,7 @@ func body(c fiber.Ctx) (map[string]any, error) {
 			return nil, domain.Fail(domain.Invalid, "Invalid JSON body")
 		}
 	case kind == fiber.MIMEApplicationForm:
-		values, err := url.ParseQuery(string(raw))
-		if err != nil {
-			return nil, domain.Fail(domain.Invalid, "Invalid form body")
-		}
-		for name, v := range values {
+		for name, v := range form(string(raw)) {
 			if len(v) == 1 {
 				out[name] = v[0]
 				continue
@@ -53,6 +49,30 @@ func body(c fiber.Ctx) (map[string]any, error) {
 		}
 	}
 	return out, nil
+}
+
+// form reads a urlencoded body as leniently as Express did: url.ParseQuery
+// refuses a bare "%" or a ";", and firmware sends free text in messages.
+func form(raw string) map[string][]string {
+	out := map[string][]string{}
+	for pair := range strings.SplitSeq(raw, "&") {
+		if pair == "" {
+			continue
+		}
+		name, value, _ := strings.Cut(pair, "=")
+		name = unescape(name)
+		out[name] = append(out[name], unescape(value))
+	}
+	return out
+}
+
+// unescape leaves a part with a broken escape undecoded.
+func unescape(s string) string {
+	decoded, err := url.QueryUnescape(s)
+	if err != nil || !utf8.ValidString(decoded) {
+		return strings.ReplaceAll(s, "+", " ")
+	}
+	return decoded
 }
 
 // queryValues returns every value of a query parameter.

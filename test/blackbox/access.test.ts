@@ -99,3 +99,31 @@ describe('authentication', () => {
     expect(res.headers.get('access-control-allow-methods')).toContain('PUT');
   });
 });
+
+describe('large and untidy requests', () => {
+  // token ของผู้ใช้ที่สังกัดหลายวอร์ดยาวได้หลาย KB
+  it('accepts a token of a user with 250 wards', async () => {
+    const departmentIds = Array.from(
+      { length: 250 },
+      (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+    );
+    const who = { role: 'LEGACY_USER', departmentIds: [...departmentIds, 'W1'] };
+    expect(userToken(who).length).toBeGreaterThan(8000);
+    expect((await call('GET', '/device/SN-A', { who })).status).toBe(200);
+  });
+
+  it.each([
+    ['a bare percent sign', 'mcuId=P1&status=110&message=50% hot'],
+    ['a semicolon', 'mcuId=P1&status=110&message=a;b'],
+    ['a broken escape', 'mcuId=P1&status=110&message=%zz%4'],
+    ['plus and escapes', 'mcuId=P1&status=110&message=a+b%20%E0%B8%81'],
+    ['empty pairs', '&mcuId=P1&&status=110&message&'],
+  ])('form body with %s', async (_name, raw) => {
+    const res = await call('POST', '/templog', {
+      token: deviceToken('SN-A'),
+      raw,
+      type: 'application/x-www-form-urlencoded',
+    });
+    expect([res.status, res.body.data?.message]).toMatchSnapshot();
+  });
+});

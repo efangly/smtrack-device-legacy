@@ -226,6 +226,41 @@ exports[`authentication user token on a device route 1`] = `
 }
 `;
 
+exports[`large and untidy requests form body with a bare percent sign 1`] = `
+[
+  201,
+  "50% hot",
+]
+`;
+
+exports[`large and untidy requests form body with a broken escape 1`] = `
+[
+  201,
+  "%zz%4",
+]
+`;
+
+exports[`large and untidy requests form body with a semicolon 1`] = `
+[
+  201,
+  "a;b",
+]
+`;
+
+exports[`large and untidy requests form body with empty pairs 1`] = `
+[
+  201,
+  "",
+]
+`;
+
+exports[`large and untidy requests form body with plus and escapes 1`] = `
+[
+  201,
+  "a b ก",
+]
+`;
+
 exports[`scope: admin of H1 /device 1`] = `
 {
   "body": {

@@ -40,6 +40,9 @@ func New(o Options) *fiber.App {
 		ErrorHandler: errorHandler,
 		// The limit of the Express body parser it replaces.
 		BodyLimit: 100 * 1024,
+		// Node's header limit. A token lists the user's departments and can
+		// pass Fiber's 4 KB default.
+		ReadBufferSize: 16 * 1024,
 		// Parameters outlive the request in goroutines and caches.
 		Immutable:   true,
 		ReadTimeout: 30 * time.Second,
