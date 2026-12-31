@@ -1,5 +1,5 @@
-# Build with go/ as the context. It replaces the Node API image at the switch;
-# the legacy sync stays on its own Node image until cutover.
+# Build with go/ as the context. This is the API image; the legacy sync stays on
+# its own Node image (../Dockerfile) until cutover.
 FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -13,6 +13,6 @@ COPY --from=build /out/ /usr/local/bin/
 USER app
 # The code handles Thai time itself; TZ only affects how logs read.
 ENV TZ=Asia/Bangkok NODE_ENV=production
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q --spider http://localhost:8080/legacy/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q --spider http://127.0.0.1:8080/legacy/health || exit 1
 EXPOSE 8080
 CMD ["server"]

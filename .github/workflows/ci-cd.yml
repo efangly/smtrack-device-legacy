@@ -50,7 +50,6 @@ jobs:
       - run: npm test -- --ci
       - run: npm run build
 
-  # ยังไม่ build หรือ deploy image ของ Go: ตรวจอย่างเดียวจนกว่าจะสลับ
   go:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -82,7 +81,7 @@ jobs:
         run: SERVER_CMD="$PWD/go/bin/server" test/blackbox/run.sh
 
   image:
-    needs: test
+    needs: [test, go]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -97,11 +96,10 @@ jobs:
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      - name: Build & push release (API)
+      - name: Build & push (server, migrate, archive-job)
         uses: docker/build-push-action@v6
         with:
-          context: .
-          target: release
+          context: go
           push: true
           tags: |
             ${{ env.IMAGE_REPO }}:${{ steps.meta.outputs.tag }}
@@ -111,17 +109,6 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      # target build (มี prisma CLI) — ใช้ layer จาก cache ของรอบข้างบน
-      - name: Build & push migrate
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          target: build
-          push: true
-          tags: |
-            ${{ env.IMAGE_REPO }}-migrate:${{ steps.meta.outputs.tag }}
-            ${{ env.IMAGE_REPO }}-migrate:test
-          cache-from: type=gha
 
   deploy:
     needs: image
@@ -143,7 +130,7 @@ jobs:
           : "${IMAGE_REPO:?}" "${TAG:?}"
           kustomize edit set image \
             "smtrack-legacy-backend=${IMAGE_REPO}:${TAG}"
-          # migrate-job.yaml is applied by hand and is not in the kustomization.
+          # migrate-job.yaml and archive.yaml are applied by hand and are not in the kustomization.
           # ชื่อ image ที่ render ออกมาต้องครบ ไม่อย่างนั้นห้าม commit
           rendered="$(kustomize build .)"
           grep -qF "image: ${IMAGE_REPO}:${TAG}" <<<"$rendered"
