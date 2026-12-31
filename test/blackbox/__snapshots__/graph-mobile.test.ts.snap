@@ -1,0 +1,1262 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`graph ? 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "Invalid sn",
+      "sn must be a string",
+      "filter must be one of: day, week, month, or "YYYY-MM-DD,YYYY-MM-DD"",
+      "date does not exist",
+      "filter must be a string",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph ?filter=day 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "Invalid sn",
+      "sn must be a string",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph ?sn=SN-A 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "filter must be one of: day, week, month, or "YYYY-MM-DD,YYYY-MM-DD"",
+      "date does not exist",
+      "filter must be a string",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph ?sn=SN-A&filter=2026-02-30,2026-03-01 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "date does not exist",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph ?sn=SN-A&filter=2026-03-05,2026-03-05 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "probe": "1",
+        "temp": 1,
+        "time": "<time>",
+      },
+      {
+        "probe": "1",
+        "temp": 40,
+        "time": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph ?sn=SN-A&filter=day 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "probe": "1",
+        "temp": 1,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 2,
+        "time": "<time>",
+      },
+      {
+        "probe": "1",
+        "temp": 3,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 4,
+        "time": "<time>",
+      },
+      {
+        "probe": "1",
+        "temp": 5,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 6,
+        "time": "<time>",
+      },
+      {
+        "probe": "1",
+        "temp": 7,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 20,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 40,
+        "time": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph ?sn=SN-A&filter=day&sn=SN-B 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "sn must be a string",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph ?sn=SN-A&filter=month 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "probe": "1",
+        "temp": 1,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 2,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 40,
+        "time": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph ?sn=SN-A&filter=week 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "probe": "1",
+        "temp": 1,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 2,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 20,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 40,
+        "time": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph ?sn=SN-A&filter=year 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "filter must be one of: day, week, month, or "YYYY-MM-DD,YYYY-MM-DD"",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph ?sn=TMS-1&filter=2026-03-01,2026-03-31 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "probe": "1",
+        "temp": 1,
+        "time": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph ?sn=TMS-1&filter=week 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "probe": "1",
+        "temp": 1,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 2,
+        "time": "<time>",
+      },
+      {
+        "probe": "2",
+        "temp": 40,
+        "time": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph ?sn=missing&filter=day 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph daily 2026-02-30 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "date does not exist",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph daily 2026-03-05 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "notification": 1,
+        "sn": "SN-A",
+      },
+      {
+        "notification": 1,
+        "sn": "TMS-1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph daily 2026-03-06 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph daily is narrowed by scope 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`graph daily today 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": [
+      "date must be YYYY-MM-DD",
+    ],
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`graph returns bucket times as stored 1`] = `
+[
+  "2026-03-05T10:00:00.000Z",
+  "2026-03-05T10:30:00.000Z",
+]
+`;
+
+exports[`mobile /mobile 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 0",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 1",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 2",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 3",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 4",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 5",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 6",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 7",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 8",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 9",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 10",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 11",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 12",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 13",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 14",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 15",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 16",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 17",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 18",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 19",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`mobile /mobile/W2 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "id": "id-SN-B",
+        "log": [
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "m0",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-B",
+            "message": "alert 0",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "m1",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-B",
+            "message": "alert 1",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "m2",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-B",
+            "message": "alert 2",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "m3",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-B",
+            "message": "alert 3",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "m4",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-B",
+            "message": "alert 4",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+        ],
+        "name": "Fridge B",
+        "notificationCount": 25,
+        "sn": "SN-B",
+        "ward": "W2",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`mobile /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 0",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 1",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 2",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 3",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 4",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 5",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 6",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 7",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 8",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 9",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 10",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 11",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 12",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 13",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 14",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 15",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 16",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 17",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 18",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 19",
+          "probe": "1",
+        },
+      ],
+      "total": 29,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`mobile /mobile/notifications?device=SN-A 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge A",
+            "wardName": "Ward W1",
+          },
+          "mcuId": "SN-A",
+          "message": "hot",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge A",
+            "wardName": "Ward W1",
+          },
+          "mcuId": "SN-A",
+          "message": null,
+          "probe": "1",
+        },
+      ],
+      "total": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`mobile /mobile/notifications?perpage=3&page=2 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 3",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 4",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge B",
+            "wardName": "Ward W2",
+          },
+          "mcuId": "SN-B",
+          "message": "alert 5",
+          "probe": "1",
+        },
+      ],
+      "total": 29,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`mobile /mobile/nowhere 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`mobile /mobile?device=SN-B 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 0",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 1",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 2",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 3",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 4",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 5",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 6",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 7",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 8",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 9",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 10",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 11",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 12",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 13",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 14",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 15",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 16",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 17",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 18",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge B",
+          "wardName": "Ward W2",
+        },
+        "mcuId": "SN-B",
+        "message": "alert 19",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`mobile /mobile?device=missing 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;

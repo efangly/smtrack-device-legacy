@@ -1,0 +1,2287 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`authentication DELETE /backup/restores/2026-01 needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication DELETE /device/SN-A needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication DELETE /templog/a1 needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication GET /backup/months needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication GET /device/SN-A/token needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication POST /backup/exports/2026-01 needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication POST /backup/restores/2026-01 needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication POST /device needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication PUT /device/SN-A needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication PUT /templog/a1 needs SUPER or SERVICE 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "You do not have the required role",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication device token on a user route 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Unauthorized",
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`authentication garbage 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Unauthorized",
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`authentication health has no envelope and needs no token 1`] = `
+{
+  "body": {
+    "details": {
+      "database": {
+        "status": "up",
+      },
+      "redis": {
+        "available": true,
+        "status": "up",
+      },
+    },
+    "error": {},
+    "info": {
+      "database": {
+        "status": "up",
+      },
+      "redis": {
+        "available": true,
+        "status": "up",
+      },
+    },
+    "status": "ok",
+  },
+  "status": 200,
+}
+`;
+
+exports[`authentication no products claim 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "token has no products",
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`authentication no token 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Unauthorized",
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`authentication product not enabled 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "product is not enabled for this tenant",
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`authentication refresh token 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Unauthorized",
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`authentication unknown route 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Cannot GET /legacy/nope",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`authentication user token on a device route 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Unauthorized",
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`scope: admin of H1 /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+      ],
+      "total": 3,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin of H1 /device/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: admin of H1 /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-A",
+        "name": "Fridge A",
+        "seq": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-B",
+        "name": "Fridge B",
+        "seq": 2,
+        "sn": "SN-B",
+        "ward": "W2",
+        "wardName": "Ward W2",
+      },
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-TMS-1",
+        "name": "TMS one",
+        "seq": 4,
+        "sn": "TMS-1",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin of H1 /mobile 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin of H1 /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "id": "id-SN-A",
+        "log": [
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "a1",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-A",
+            "message": "A",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+        ],
+        "name": "Fridge A",
+        "notificationCount": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+      },
+      {
+        "hospital": "H1",
+        "id": "id-TMS-1",
+        "log": [],
+        "name": "TMS one",
+        "notificationCount": 0,
+        "sn": "TMS-1",
+        "ward": "W1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin of H1 /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge A",
+            "wardName": "Ward W1",
+          },
+          "mcuId": "SN-A",
+          "message": "A",
+          "probe": "1",
+        },
+      ],
+      "total": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin of H1 /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: admin of H1 /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-A",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin of H1 /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin of H1 /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [],
+      "total": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /device/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: admin without tenant /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /mobile 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [],
+      "total": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: admin without tenant /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: admin without tenant /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+      ],
+      "total": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /device/SN-C 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "hospital": "H2",
+      "hospitalName": "Hospital H2",
+      "id": "id-SN-C",
+      "log": [],
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge C_1",
+      "online": null,
+      "record": 0,
+      "serial": "SN-C",
+      "sn": "SN-C",
+      "ward": "W3",
+      "wardName": "Ward W3",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H2",
+        "hospitalName": "Hospital H2",
+        "id": "id-SN-C",
+        "name": "Fridge C_1",
+        "seq": 3,
+        "sn": "SN-C",
+        "ward": "W3",
+        "wardName": "Ward W3",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /mobile 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H2",
+            "name": "Fridge C_1",
+            "wardName": "Ward W3",
+          },
+          "mcuId": "SN-C",
+          "message": "C",
+          "probe": "1",
+        },
+      ],
+      "total": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "date": "2026-01-01",
+        "door": false,
+        "id": "c1",
+        "internet": true,
+        "isAlert": true,
+        "mcuId": "SN-C",
+        "message": "C",
+        "plugin": false,
+        "probe": "1",
+        "realValue": 5,
+        "tempValue": 5,
+        "time": "00:00:00",
+        "updatedAt": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-C",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: legacy admin of H2 /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "0",
+          "hospitalName": "Hospital 0",
+          "id": "id-SN-ZERO",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Unassigned",
+          "online": null,
+          "record": 0,
+          "serial": "SN-ZERO",
+          "sn": "SN-ZERO",
+          "ward": "0",
+          "wardName": "Ward 0",
+        },
+      ],
+      "total": 5,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /device/SN-C 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "hospital": "H2",
+      "hospitalName": "Hospital H2",
+      "id": "id-SN-C",
+      "log": [],
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge C_1",
+      "online": null,
+      "record": 0,
+      "serial": "SN-C",
+      "sn": "SN-C",
+      "ward": "W3",
+      "wardName": "Ward W3",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-A",
+        "name": "Fridge A",
+        "seq": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-B",
+        "name": "Fridge B",
+        "seq": 2,
+        "sn": "SN-B",
+        "ward": "W2",
+        "wardName": "Ward W2",
+      },
+      {
+        "hospital": "H2",
+        "hospitalName": "Hospital H2",
+        "id": "id-SN-C",
+        "name": "Fridge C_1",
+        "seq": 3,
+        "sn": "SN-C",
+        "ward": "W3",
+        "wardName": "Ward W3",
+      },
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-TMS-1",
+        "name": "TMS one",
+        "seq": 4,
+        "sn": "TMS-1",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+      {
+        "hospital": "0",
+        "hospitalName": "Hospital 0",
+        "id": "id-SN-ZERO",
+        "name": "Unassigned",
+        "seq": 6,
+        "sn": "SN-ZERO",
+        "ward": "0",
+        "wardName": "Ward 0",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /mobile 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "id": "id-SN-A",
+        "log": [
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "a1",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-A",
+            "message": "A",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+        ],
+        "name": "Fridge A",
+        "notificationCount": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+      },
+      {
+        "hospital": "H1",
+        "id": "id-TMS-1",
+        "log": [],
+        "name": "TMS one",
+        "notificationCount": 0,
+        "sn": "TMS-1",
+        "ward": "W1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H2",
+            "name": "Fridge C_1",
+            "wardName": "Ward W3",
+          },
+          "mcuId": "SN-C",
+          "message": "C",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge A",
+            "wardName": "Ward W1",
+          },
+          "mcuId": "SN-A",
+          "message": "A",
+          "probe": "1",
+        },
+      ],
+      "total": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "date": "2026-01-01",
+        "door": false,
+        "id": "c1",
+        "internet": true,
+        "isAlert": true,
+        "mcuId": "SN-C",
+        "message": "C",
+        "plugin": false,
+        "probe": "1",
+        "realValue": 5,
+        "tempValue": 5,
+        "time": "00:00:00",
+        "updatedAt": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-C",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-A",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: service /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "HID-DEVELOPMENT",
+          "hospitalName": "Hospital HID-DEVELOPMENT",
+          "id": "id-SN-DEV",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Dev fridge",
+          "online": null,
+          "record": 0,
+          "serial": "SN-DEV",
+          "sn": "SN-DEV",
+          "ward": "W9",
+          "wardName": "Ward W9",
+        },
+      ],
+      "total": 5,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /device/SN-C 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "hospital": "H2",
+      "hospitalName": "Hospital H2",
+      "id": "id-SN-C",
+      "log": [],
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge C_1",
+      "online": null,
+      "record": 0,
+      "serial": "SN-C",
+      "sn": "SN-C",
+      "ward": "W3",
+      "wardName": "Ward W3",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-A",
+        "name": "Fridge A",
+        "seq": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-B",
+        "name": "Fridge B",
+        "seq": 2,
+        "sn": "SN-B",
+        "ward": "W2",
+        "wardName": "Ward W2",
+      },
+      {
+        "hospital": "H2",
+        "hospitalName": "Hospital H2",
+        "id": "id-SN-C",
+        "name": "Fridge C_1",
+        "seq": 3,
+        "sn": "SN-C",
+        "ward": "W3",
+        "wardName": "Ward W3",
+      },
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-TMS-1",
+        "name": "TMS one",
+        "seq": 4,
+        "sn": "TMS-1",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+      {
+        "hospital": "HID-DEVELOPMENT",
+        "hospitalName": "Hospital HID-DEVELOPMENT",
+        "id": "id-SN-DEV",
+        "name": "Dev fridge",
+        "seq": 5,
+        "sn": "SN-DEV",
+        "ward": "W9",
+        "wardName": "Ward W9",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /mobile 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "id": "id-SN-A",
+        "log": [
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "a1",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-A",
+            "message": "A",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+        ],
+        "name": "Fridge A",
+        "notificationCount": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+      },
+      {
+        "hospital": "H1",
+        "id": "id-TMS-1",
+        "log": [],
+        "name": "TMS one",
+        "notificationCount": 0,
+        "sn": "TMS-1",
+        "ward": "W1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H2",
+            "name": "Fridge C_1",
+            "wardName": "Ward W3",
+          },
+          "mcuId": "SN-C",
+          "message": "C",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge A",
+            "wardName": "Ward W1",
+          },
+          "mcuId": "SN-A",
+          "message": "A",
+          "probe": "1",
+        },
+      ],
+      "total": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "date": "2026-01-01",
+        "door": false,
+        "id": "c1",
+        "internet": true,
+        "isAlert": true,
+        "mcuId": "SN-C",
+        "message": "C",
+        "plugin": false,
+        "probe": "1",
+        "realValue": 5,
+        "tempValue": 5,
+        "time": "00:00:00",
+        "updatedAt": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-C",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-A",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: super /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-B",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge B",
+          "online": null,
+          "record": 0,
+          "serial": "SN-B",
+          "sn": "SN-B",
+          "ward": "W2",
+          "wardName": "Ward W2",
+        },
+      ],
+      "total": 1,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /device/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: unknown role /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-B",
+        "name": "Fridge B",
+        "seq": 2,
+        "sn": "SN-B",
+        "ward": "W2",
+        "wardName": "Ward W2",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /mobile 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [],
+      "total": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: unknown role /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: unknown role /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-SN-A",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge A",
+          "online": null,
+          "record": 0,
+          "serial": "SN-A",
+          "sn": "SN-A",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H2",
+          "hospitalName": "Hospital H2",
+          "id": "id-SN-C",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "Fridge C_1",
+          "online": null,
+          "record": 0,
+          "serial": "SN-C",
+          "sn": "SN-C",
+          "ward": "W3",
+          "wardName": "Ward W3",
+        },
+        {
+          "adjTemp": 0,
+          "hospital": "H1",
+          "hospitalName": "Hospital H1",
+          "id": "id-TMS-1",
+          "log": [],
+          "maxTemp": 8,
+          "minTemp": 2,
+          "name": "TMS one",
+          "online": null,
+          "record": 0,
+          "serial": "TMS-1",
+          "sn": "TMS-1",
+          "ward": "W1",
+          "wardName": "Ward W1",
+        },
+      ],
+      "total": 3,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /device/SN-C 1`] = `
+{
+  "body": {
+    "data": {
+      "adjTemp": 0,
+      "hospital": "H2",
+      "hospitalName": "Hospital H2",
+      "id": "id-SN-C",
+      "log": [],
+      "maxTemp": 8,
+      "minTemp": 2,
+      "name": "Fridge C_1",
+      "online": null,
+      "record": 0,
+      "serial": "SN-C",
+      "sn": "SN-C",
+      "ward": "W3",
+      "wardName": "Ward W3",
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-SN-A",
+        "name": "Fridge A",
+        "seq": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+      {
+        "hospital": "H2",
+        "hospitalName": "Hospital H2",
+        "id": "id-SN-C",
+        "name": "Fridge C_1",
+        "seq": 3,
+        "sn": "SN-C",
+        "ward": "W3",
+        "wardName": "Ward W3",
+      },
+      {
+        "hospital": "H1",
+        "hospitalName": "Hospital H1",
+        "id": "id-TMS-1",
+        "name": "TMS one",
+        "seq": 4,
+        "sn": "TMS-1",
+        "ward": "W1",
+        "wardName": "Ward W1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /mobile 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "hospital": "H1",
+        "id": "id-SN-A",
+        "log": [
+          {
+            "createdAt": "<time>",
+            "date": "2026-01-01",
+            "door": false,
+            "id": "a1",
+            "internet": true,
+            "isAlert": true,
+            "mcuId": "SN-A",
+            "message": "A",
+            "plugin": false,
+            "probe": "1",
+            "realValue": 5,
+            "tempValue": 5,
+            "time": "00:00:00",
+            "updatedAt": "<time>",
+          },
+        ],
+        "name": "Fridge A",
+        "notificationCount": 1,
+        "sn": "SN-A",
+        "ward": "W1",
+      },
+      {
+        "hospital": "H1",
+        "id": "id-TMS-1",
+        "log": [],
+        "name": "TMS one",
+        "notificationCount": 0,
+        "sn": "TMS-1",
+        "ward": "W1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H2",
+            "name": "Fridge C_1",
+            "wardName": "Ward W3",
+          },
+          "mcuId": "SN-C",
+          "message": "C",
+          "probe": "1",
+        },
+        {
+          "createdAt": "<time>",
+          "device": {
+            "hospitalName": "Hospital H1",
+            "name": "Fridge A",
+            "wardName": "Ward W1",
+          },
+          "mcuId": "SN-A",
+          "message": "A",
+          "probe": "1",
+        },
+      ],
+      "total": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "date": "2026-01-01",
+        "door": false,
+        "id": "c1",
+        "internet": true,
+        "isAlert": true,
+        "mcuId": "SN-C",
+        "message": "C",
+        "plugin": false,
+        "probe": "1",
+        "realValue": 5,
+        "tempValue": 5,
+        "time": "00:00:00",
+        "updatedAt": "<time>",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-C",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "serial": "SN-A",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 2,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user of W1 and W3 /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H2",
+          "name": "Fridge C_1",
+          "wardName": "Ward W3",
+        },
+        "mcuId": "SN-C",
+        "message": "C",
+        "probe": "1",
+      },
+      {
+        "createdAt": "<time>",
+        "device": {
+          "hospitalName": "Hospital H1",
+          "name": "Fridge A",
+          "wardName": "Ward W1",
+        },
+        "mcuId": "SN-A",
+        "message": "A",
+        "probe": "1",
+      },
+    ],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /device 1`] = `
+{
+  "body": {
+    "data": {
+      "devices": [],
+      "total": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /device/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: user without ward /device/devices/list 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /mobile 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /mobile/W1 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /mobile/notifications 1`] = `
+{
+  "body": {
+    "data": {
+      "notifications": [],
+      "total": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /templog/SN-C 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "Device not found",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`scope: user without ward /templog/alert/notification 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /templog/dashboard/count 1`] = `
+{
+  "body": {
+    "data": {
+      "door": 0,
+      "plug": 0,
+      "temp": 0,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`scope: user without ward /templog/history/notification 1`] = `
+{
+  "body": {
+    "data": [],
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;

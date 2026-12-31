@@ -50,6 +50,37 @@ jobs:
       - run: npm test -- --ci
       - run: npm run build
 
+  # ยังไม่ build หรือ deploy image ของ Go: ตรวจอย่างเดียวจนกว่าจะสลับ
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: vet, format, unit test
+        working-directory: go
+        run: |
+          go vet ./...
+          test -z "$(gofmt -l .)"
+          go test ./...
+          go build -o bin/ ./cmd/...
+      - run: npm ci
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+      - run: npm run build
+      - name: contract test (NestJS)
+        run: test/blackbox/run.sh
+      - name: contract test (Go)
+        run: SERVER_CMD="$PWD/go/bin/server" test/blackbox/run.sh
+
   image:
     needs: test
     if: github.event_name != 'pull_request'

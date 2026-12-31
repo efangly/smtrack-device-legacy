@@ -149,3 +149,7 @@ Kubernetes manifest ไม่ได้อยู่ใน repo นี้ — อ�
 
 push เข้า `main` → CI ทดสอบ → build image `siamatic/tms-backend:sha-xxxxxxx` (และ `-migrate`)
 → อัปเดต tag ใน repo gitops → Argo CD sync ให้เอง
+
+## Go (ชั่วคราวจนกว่าจะสลับ)
+
+กำลังเขียนใหม่ด้วย Go Fiber v3 + GORM ดู [go/README.md](go/README.md) และ contract test ที่ [test/blackbox](test/blackbox/README.md)

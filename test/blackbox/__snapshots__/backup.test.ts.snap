@@ -1,0 +1,178 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`DELETE restores rejects a bad month 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "รูปแบบเดือนไม่ถูกต้อง: "2025-13" (ต้องเป็น YYYY-MM)",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST exports rejects a bad month 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "รูปแบบเดือนไม่ถูกต้อง: "2025-13" (ต้องเป็น YYYY-MM)",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST restores rejects a bad month 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "รูปแบบเดือนไม่ถูกต้อง: "2025-13" (ต้องเป็น YYYY-MM)",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`exports, restores and removes a month 1`] = `
+{
+  "body": {
+    "data": {
+      "columns": [
+        "id",
+        "mcuId",
+        "internet",
+        "door",
+        "plugin",
+        "tempValue",
+        "realValue",
+        "date",
+        "time",
+        "isAlert",
+        "message",
+        "probe",
+        "createdAt",
+        "updatedAt",
+      ],
+      "exportedAt": "<time>",
+      "month": "2025-01",
+      "rowCount": 3,
+      "sha256": Any<String>,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`exports, restores and removes a month 2`] = `
+"id,mcuId,internet,door,plugin,tempValue,realValue,date,time,isAlert,message,probe,createdAt,updatedAt
+k0,SN-A,t,f,f,0,0,2026-01-01,00:00:00,f,"line one
+line ""two"", ไทย",1,2025-01-01 23:59:59,2025-01-01 23:59:59
+k1,SN-A,t,f,f,1.5,1.5,2026-01-01,00:00:00,f,,1,2025-01-02 23:59:59,2025-01-02 23:59:59
+k2,SN-A,t,f,f,3,3,2026-01-01,00:00:00,f,,1,2025-01-03 23:59:59,2025-01-03 23:59:59
+"
+`;
+
+exports[`exports, restores and removes a month 3`] = `
+[
+  "id",
+  "mcuId",
+  "internet",
+  "door",
+  "plugin",
+  "tempValue",
+  "realValue",
+  "date",
+  "time",
+  "isAlert",
+  "message",
+  "probe",
+  "createdAt",
+  "updatedAt",
+]
+`;
+
+exports[`exports, restores and removes a month 4`] = `
+{
+  "body": {
+    "data": null,
+    "message": "เดือน 2025-01 ยังมีข้อมูล 3 แถวในตาราง TempLogs — query จากตารางได้โดยตรง",
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`exports, restores and removes a month 5`] = `
+{
+  "body": {
+    "data": null,
+    "message": "เดือน 2025-01 เหลือในตาราง 2 rows น้อยกว่าที่เคย export ไว้ (3 rows) — ไม่เขียนทับ",
+    "success": false,
+  },
+  "status": 409,
+}
+`;
+
+exports[`exports, restores and removes a month 6`] = `
+{
+  "body": {
+    "data": {
+      "month": "2025-01",
+      "objectKey": "temp-logs/2025/01/temp-logs-2025-01.csv.gz",
+      "rowCount": 3,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`exports, restores and removes a month 7`] = `
+{
+  "body": {
+    "data": null,
+    "message": "เดือน 2025-01 ถูก restore ไว้แล้ว (3 rows)",
+    "success": false,
+  },
+  "status": 409,
+}
+`;
+
+exports[`exports, restores and removes a month 8`] = `
+{
+  "body": {
+    "data": {
+      "month": "2025-01",
+      "removedRows": 3,
+    },
+    "message": "Request Successfully",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`exports, restores and removes a month 9`] = `
+{
+  "body": {
+    "data": null,
+    "message": "เดือน 2025-01 ไม่ได้ถูก restore อยู่",
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`restore of a month without a file 1`] = `
+{
+  "body": {
+    "data": null,
+    "message": "ไม่พบ backup ของเดือน 2001-01 (temp-logs/2001/01/temp-logs-2001-01.csv.gz)",
+    "success": false,
+  },
+  "status": 404,
+}
+`;

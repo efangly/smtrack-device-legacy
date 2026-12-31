@@ -1,0 +1,40 @@
+# dependency ของ contract test เท่านั้น — คนละ project และคนละ port กับ docker-compose.yml ของ dev
+name: smtrack-legacy-blackbox
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: smtrack_legacy
+    ports: ['15499:5432']
+    tmpfs: ['/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d smtrack_legacy']
+      interval: 2s
+      retries: 60
+  redis:
+    image: redis:7-alpine
+    ports: ['16399:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      retries: 30
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports: ['15699:5672']
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_port_connectivity']
+      interval: 5s
+      retries: 30
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: minioadmin
+      RUSTFS_SECRET_KEY: minioadmin
+    ports: ['19199:9000']
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:9000/health']
+      interval: 2s
+      retries: 30
